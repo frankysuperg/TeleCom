@@ -1,0 +1,14 @@
+{
+ "oficina_pequena": {"descripcion":"Oficina pequeña, enlace de 80 m, presupuesto ajustado",
+  "entrada":{"dispositivos":{"pcs":12,"camaras_ip":4,"videollamadas":3,"servidores":1},"distancia_m":80,
+   "condiciones":{"alta_emi":false,"se_puede_cablear":true,"linea_de_vista":false,"priorizar_presupuesto":true}}},
+ "nave_industrial_emi": {"descripcion":"Nave industrial con alta EMI, 250 m",
+  "entrada":{"dispositivos":{"pcs":6,"camaras_ip":10,"videollamadas":1,"servidores":2},"distancia_m":250,
+   "condiciones":{"alta_emi":true,"se_puede_cablear":true,"linea_de_vista":true,"priorizar_presupuesto":false}}},
+ "enlace_rural_5km": {"descripcion":"Enlace rural de 5 km sin posibilidad de cablear",
+  "entrada":{"dispositivos":{"pcs":3,"camaras_ip":2,"videollamadas":2,"servidores":0},"distancia_m":5000,
+   "condiciones":{"alta_emi":false,"se_puede_cablear":false,"linea_de_vista":true,"priorizar_presupuesto":false}}},
+ "sin_solucion": {"descripcion":"Demanda enorme a 20 km sin cablear ni línea de vista",
+  "entrada":{"dispositivos":{"pcs":200,"camaras_ip":50,"videollamadas":30,"servidores":10},"distancia_m":20000,
+   "condiciones":{"alta_emi":false,"se_puede_cablear":false,"linea_de_vista":false,"priorizar_presupuesto":false}}}
+}
