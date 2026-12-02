@@ -11,7 +11,8 @@
       "fspl_db": "20*log10(d_km)+20*log10(f_MHz)+32.44",
       "costo_total": "equipo_mxn + por_metro_mxn * distancia_m",
       "atenuacion_total_db": "db_por_km * distancia_m / 1000"
-    }
+    },
+    "fecha_actualizacion": "2026-12-01"
   },
   "parametros_dispositivos_mbps": {
     "pc": {
@@ -157,6 +158,56 @@
     "F28": {
       "descripcion": "Zoom Library – 1080p HD: 3.8 Mbps (1:1) / 3.8 up-3.0 down (grupo)",
       "url": "https://library.zoom.com/admin-corner/network-management/quality-of-service-and-network-best-practices-explainer/calculating-bandwidth-usage-for-zoom-meetings-and-phone"
+    },
+    "F29": {
+      "descripcion": "RimeIT - TP-Link MC200CM multimodo SC, 1000 Mbps hasta 550 m. 909 MXN por pieza con IVA.",
+      "url": "https://rimeit.mx/productos/convertidor-de-medios-1-gbps-fibra-multimodo-sc-rj45-101001000-mbps-alcance-550-m-18045-ft-plug-and-play",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F30": {
+      "descripcion": "Morph Wifi - LinkedPRO LP-IC-OM3-R-06 para interior, 26.08 MXN por metro con IVA.",
+      "url": "https://morphwifi.com/producto/linkedpro-by-epcom-lp-ic-om3-r-06-cable-de-fibra-optica-multimodo-om3-50-125-6-hilos-138097/",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F31": {
+      "descripcion": "RimeIT. MC210CS, 815.62 MXN por pieza con IVA, 1 Gbps hasta 20 km.",
+      "url": "https://rimeit.mx/productos/convertidor-de-medios-fibra-optica-monomodo-20-km-124-mi-gigabit-ethernet-rj45-puerto-sc-plug-and-play",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F32": {
+      "descripcion": "PLANET. LRP-101C-KIT, tasas por distancia y requisitos del coaxial.",
+      "url": "https://www.planet.com.tw/en/product/lrp-101c-kit",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F33": {
+      "descripcion": "Link Energy. LRP-101C-KIT, 5404.67 MXN con IVA por juego.",
+      "url": "https://linkenergy.mx/products/77007",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F34": {
+      "descripcion": "Ubiquiti. AF-24, sensibilidad y capacidad por modulación en FDD.",
+      "url": "https://dl.ui.com/qsg/AF-24/AF-24_EN.html",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F35": {
+      "descripcion": "Link Energy. AF-24, referencia de 41698.75 MXN por terminal con IVA, listado agotado.",
+      "url": "https://linkenergy.mx/categories/26-redes-e-it/65878-enlaces-de-backhaul",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F36": {
+      "descripcion": "IT Pro, EAP650 con AX200. 97 MB/s a 10 m con canal de 80 MHz.",
+      "url": "https://www.itpro.com/network-internet/wifi-hotspots/369090/tp-link-omada-eap650-review-an-impressive-gigabit-performer",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F37": {
+      "descripcion": "Ubiquiti. LiteBeam 5AC Gen2, rendimiento total anunciado de 450+ Mbps.",
+      "url": "https://techspecs.ui.com/uisp/wireless/litebeam-5ac",
+      "fecha_consulta": "2026-12-01"
+    },
+    "F38": {
+      "descripcion": "Ubiquiti. LiteBeam AC Gen 2, tabla de potencia y sensibilidad por modulación.",
+      "url": "https://www.ui.com/downloads/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf",
+      "fecha_consulta": "2026-12-01"
     }
   },
   "medios": [
@@ -185,7 +236,7 @@
       "costo": {
         "por_metro_mxn": 3.05,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO EP-CAT-5E-R2, bobina $929/305 m. Rango visto: $2.82–5.67/m. Excluye switch y conectores (común a cobre)."
+        "nota": "LinkedPRO EP-CAT-5E-R2, bobina $929/305 m. Rango visto: $2.82–5.67/m. Excluye switch y conectores (común a cobre). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
       },
       "fuentes_velocidad": [
         "F08",
@@ -226,7 +277,7 @@
       "costo": {
         "por_metro_mxn": 5.14,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO PRO-CAT-6, $1,569/305 m. Otras líneas: $10.7/m (Cat6+)."
+        "nota": "LinkedPRO PRO-CAT-6, $1,569/305 m. Otras líneas: $10.7/m (Cat6+). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
       },
       "fuentes_velocidad": [
         "F09"
@@ -262,7 +313,7 @@
       "costo": {
         "por_metro_mxn": 17.76,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO PRO-CAT-6A U/UTP, $5,416.43/305 m c/IVA. Variantes blindadas F/UTP reducen EMI (no cotizadas)."
+        "nota": "LinkedPRO PRO-CAT-6A U/UTP, $5,416.43/305 m c/IVA. Variantes blindadas F/UTP reducen EMI (no cotizadas). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
       },
       "fuentes_velocidad": [
         "F09"
@@ -280,8 +331,20 @@
       "tema": "2.1",
       "velocidad_por_distancia": [
         {
+          "hasta_m": 400,
+          "mbps": 93
+        },
+        {
+          "hasta_m": 600,
+          "mbps": 87
+        },
+        {
+          "hasta_m": 800,
+          "mbps": 75
+        },
+        {
           "hasta_m": 1000,
-          "mbps": 100
+          "mbps": 55
         }
       ],
       "distancia_max_m": 1000,
@@ -297,20 +360,20 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 9.31,
-        "equipo_mxn": 2540.57,
-        "nota": "Cable WAM RG59UL-1000B $2,839/305 m. Equipo = PROXY (kit MoCA 2.0 TRENDnet 2-pack); el kit Planet LRP-101C-KIT no muestra precio público."
+        "equipo_mxn": 5404.67,
+        "nota": "Kit LRP-101C-KIT completo a 5404.67 MXN. Cable a 9.31 MXN/m. Supone alimentación PoE compatible existente. Excluye fuente adicional, conectores e instalación."
       },
       "fuentes_velocidad": [
-        "F15"
+        "F32"
       ],
       "fuentes_costo": [
         "F04",
-        "F17"
+        "F33"
       ],
-      "tipo_dato_costo": "precio_tienda+proxy",
+      "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
-        "Precio del kit Ethernet sobre coaxial (Planet LRP-101C-KIT) con cotización Syscom"
+        "Confirmar resistencia del cable inferior a 30 Ω/305 m según PLANET y disponibilidad de alimentación PoE compatible."
       ]
     },
     {
@@ -320,11 +383,23 @@
       "tema": "2.1",
       "velocidad_por_distancia": [
         {
-          "hasta_m": 2400,
-          "mbps": 1000
+          "hasta_m": 400,
+          "mbps": 93
+        },
+        {
+          "hasta_m": 600,
+          "mbps": 87
+        },
+        {
+          "hasta_m": 800,
+          "mbps": 75
+        },
+        {
+          "hasta_m": 1000,
+          "mbps": 55
         }
       ],
-      "distancia_max_m": 2400,
+      "distancia_max_m": 1000,
       "atenuacion": {
         "db_por_km": 65.6,
         "referencia": "2.0 dB/100 ft @100 MHz (7.0 dB/100 ft @1 GHz = 229.6 dB/km)",
@@ -337,33 +412,28 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 3.44,
-        "equipo_mxn": 2540.57,
-        "nota": "LinkedPRO RG6-CCS (conductor CCS) $1,049/305 m; Belden RG-6 $7,429/305 m ($24.4/m). Equipo = PROXY (MoCA 2-pack); kit StarTech EOC1110K sin precio hallado."
+        "equipo_mxn": 5404.67,
+        "nota": "Kit LRP-101C-KIT completo a 5404.67 MXN. Cable a 3.44 MXN/m. Supone alimentación PoE compatible existente. Excluye fuente adicional, conectores e instalación."
       },
       "fuentes_velocidad": [
-        "F16"
+        "F32"
       ],
       "fuentes_costo": [
         "F05",
-        "F17"
+        "F33"
       ],
-      "tipo_dato_costo": "precio_tienda+proxy",
+      "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
-        "Precio del kit Gigabit sobre coaxial (StarTech EOC1110K)",
-        "Distancia 2.4 km es del kit, no distingue RG-6/RG-59"
+        "Confirmar resistencia del cable inferior a 12 Ω/305 m según PLANET y disponibilidad de alimentación PoE compatible."
       ]
     },
     {
       "id": "fibra_om3",
-      "nombre": "Fibra multimodo OM3",
+      "nombre": "Fibra multimodo OM3 (MC200CM)",
       "tipo": "guiado",
       "tema": "2.1",
       "velocidad_por_distancia": [
-        {
-          "hasta_m": 300,
-          "mbps": 10000
-        },
         {
           "hasta_m": 550,
           "mbps": 1000
@@ -381,36 +451,28 @@
       "vulnerabilidad_emi": "nula",
       "inmune_emi": true,
       "costo": {
-        "por_metro_mxn": 12.7,
-        "equipo_mxn": 1258.0,
-        "nota": "PRECIO/m = SUPUESTO (igual a monomodo): Syscom exige login, Smartgrid y Intercompras dan valores incoherentes. Equipo = PROXY: 2 convertidores ~EUR 30.99 c/u. Precio para 1 Gbps; 10G requiere SFP+ y switch 10G."
+        "por_metro_mxn": 26.08,
+        "equipo_mxn": 1818,
+        "nota": "Dos TP-Link MC200CM a 909 MXN por unidad y cable interior LinkedPRO LP-IC-OM3-R-06 a 26.08 MXN/m, IVA incluido. Excluye terminaciones SC, latiguillos y mano de obra."
       },
       "fuentes_velocidad": [
         "F10",
-        "F11"
+        "F29"
       ],
       "fuentes_costo": [
-        "F07",
-        "F18",
-        "F19"
+        "F29",
+        "F30"
       ],
-      "tipo_dato_costo": "supuesto+proxy",
-      "confianza": "baja",
-      "verificar": [
-        "Cotizar OM3 6 hilos por metro en Syscom (cuenta gratuita)",
-        "Cotizar SFP/convertidor multimodo en tienda MX"
-      ]
+      "tipo_dato_costo": "precio_tienda",
+      "confianza": "alta",
+      "verificar": []
     },
     {
       "id": "fibra_os2",
-      "nombre": "Fibra monomodo OS2",
+      "nombre": "Fibra monomodo OS2 (MC210CS)",
       "tipo": "guiado",
       "tema": "2.1",
       "velocidad_por_distancia": [
-        {
-          "hasta_m": 10000,
-          "mbps": 10000
-        },
         {
           "hasta_m": 20000,
           "mbps": 1000
@@ -429,23 +491,19 @@
       "inmune_emi": true,
       "costo": {
         "por_metro_mxn": 12.7,
-        "equipo_mxn": 1258.0,
-        "nota": "LinkedPRO 9/125 6 hilos $12.70/m c/IVA (Belden OS2 1 km: $17.3/m). Equipo = PROXY: 2 convertidores TP-Link MC212CS-20 (~EUR 30.99 c/u). 1 Gbps hasta 20 km con convertidores; 10G hasta 10 km requiere SFP+ LR y switch 10G."
+        "equipo_mxn": 1631.24,
+        "nota": "Dos MC210CS a 815.62 MXN por unidad. Cable a 12.70 MXN/m. Excluye terminaciones SC, latiguillos y mano de obra."
       },
       "fuentes_velocidad": [
-        "F11",
-        "F18"
+        "F31"
       ],
       "fuentes_costo": [
         "F06",
-        "F18",
-        "F19"
+        "F31"
       ],
-      "tipo_dato_costo": "precio_tienda+proxy",
-      "confianza": "media",
-      "verificar": [
-        "Precio local de convertidores o SFP monomodo"
-      ]
+      "tipo_dato_costo": "precio_tienda",
+      "confianza": "alta",
+      "verificar": []
     },
     {
       "id": "wifi6",
@@ -453,14 +511,14 @@
       "tipo": "no_guiado",
       "tema": "2.2",
       "velocidad_nominal_mbps": 2402,
-      "velocidad_real_estimada_mbps": 900,
-      "distancia_max_m": 30,
-      "modelo_alcance": "distancia_fija",
+      "velocidad_real_estimada_mbps": 776,
+      "distancia_max_m": 10,
+      "modelo_alcance": "referencia_medida",
       "frecuencia_mhz": 5000,
       "requiere_linea_vista": false,
       "atenuacion": {
         "db_por_km": null,
-        "referencia": "No aplica: usar distancia_max_m",
+        "referencia": "FSPL como referencia en espacio libre; no incluye paredes.",
         "fuentes": [],
         "tipo_dato": "supuesto"
       },
@@ -469,10 +527,11 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 2885.64,
-        "nota": "TP-Link EAP650 (1 AP, precio c/IVA, envío aparte). Alcance 30 m y velocidad real 900 Mbps = SUPUESTOS (compartido entre clientes)."
+        "nota": "Un AP EAP650 con IVA; envío e instalación adicionales."
       },
       "fuentes_velocidad": [
-        "F21"
+        "F21",
+        "F36"
       ],
       "fuentes_costo": [
         "F20"
@@ -480,8 +539,12 @@
       "tipo_dato_costo": "precio_tienda",
       "confianza": "baja",
       "verificar": [
-        "Justificar alcance indoor y throughput real con fuente (p. ej. pruebas independientes)"
-      ]
+        "Medir capacidad compartida en el sitio con sus clientes, obstáculos y canales."
+      ],
+      "prueba_transferencia": {
+        "megabytes_s": 97,
+        "canal_mhz": 80
+      }
     },
     {
       "id": "radio_5ghz",
@@ -489,7 +552,6 @@
       "tipo": "no_guiado",
       "tema": "2.2",
       "velocidad_nominal_mbps": 450,
-      "velocidad_real_estimada_mbps": 300,
       "distancia_max_m": null,
       "modelo_alcance": "balance_enlace",
       "frecuencia_mhz": 5800,
@@ -563,11 +625,11 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 4240.94,
-        "nota": "2 × LiteBeam 5AC Gen2 a MXN 2,120.47 c/IVA (Newegg MX, envío desde Canadá aparte). Incluye adaptador PoE solo en empaque individual. Margen 10 dB y 300 Mbps reales = SUPUESTOS. Tasa por MCS pendiente."
+        "nota": "2 × LiteBeam 5AC Gen2 a MXN 2,120.47 c/IVA (Newegg MX, envío desde Canadá aparte). Incluye adaptador PoE solo en empaque individual. El costo de instalación depende del sitio."
       },
       "fuentes_velocidad": [
-        "F24",
-        "F23"
+        "F37",
+        "F38"
       ],
       "fuentes_costo": [
         "F22"
@@ -575,17 +637,18 @@
       "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
-        "Tasa de datos por MCS (datasheet airMAX ac)",
-        "Costo de torre/mástil y alineación"
-      ]
+        "Validar con una prueba de tráfico el reparto por sentido y la tasa útil por modulación.",
+        "Cotizar mástil y alineación según el sitio."
+      ],
+      "fraccion_sentido": 0.5
     },
     {
       "id": "microondas_24ghz",
       "nombre": "Microondas terrestre 24 GHz (airFiber 24)",
       "tipo": "no_guiado",
       "tema": "2.2",
-      "velocidad_nominal_mbps": 1400,
-      "velocidad_real_estimada_mbps": 1400,
+      "velocidad_nominal_mbps": 1500,
+      "velocidad_real_estimada_mbps": 750,
       "distancia_max_m": 13000,
       "modelo_alcance": "balance_enlace",
       "frecuencia_mhz": 24100,
@@ -608,23 +671,48 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 0,
-        "equipo_mxn": 55218.42,
-        "nota": "2 × US$1,495 (Ubiquiti Store) × 18.4677 (FIX 17-nov-2026). Sin IVA, flete ni importación: ESTIMADO. Sensibilidad RX no localizada; usar distancia_max_m=13 km (ficha)."
+        "equipo_mxn": 83397.5,
+        "nota": "Dos AF-24 a 41698.75 MXN por unidad con IVA. Precio publicado sin existencias; excluye mástiles, obra y alineación."
       },
       "fuentes_velocidad": [
-        "F25",
-        "F26"
+        "F34",
+        "F26",
+        "F27"
       ],
       "fuentes_costo": [
-        "F25",
-        "F19"
+        "F35"
       ],
-      "tipo_dato_costo": "precio_usd_convertido",
+      "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
-        "Precio MXN local (Syscom con login)",
-        "Régimen de uso del espectro 24 GHz en México (fuentes difieren: libre vs licenciado)",
-        "Sensibilidad RX del datasheet AF-24"
+        "Confirmar existencias y precio, margen por lluvia, alineación y condiciones de uso del espectro en el sitio."
+      ],
+      "tabla_fdd": [
+        {
+          "mod": "64QAM",
+          "sens_dbm": -66,
+          "agregada_mbps": 1500
+        },
+        {
+          "mod": "16QAM",
+          "sens_dbm": -72,
+          "agregada_mbps": 1000
+        },
+        {
+          "mod": "QPSK MIMO",
+          "sens_dbm": -78,
+          "agregada_mbps": 500
+        },
+        {
+          "mod": "QPSK SISO",
+          "sens_dbm": -80,
+          "agregada_mbps": 250
+        },
+        {
+          "mod": "¼x QPSK SISO",
+          "sens_dbm": -87,
+          "agregada_mbps": 62.5
+        }
       ]
     }
   ]

@@ -1,8 +1,7 @@
-"""Pruebas con casos conocidos. Para probar el motor real:  MOTOR=motor pytest -v
-(el módulo debe exponer evaluar(entrada)). Por defecto usa evaluador_referencia."""
+"""Casos de integración. MOTOR permite contrastar otra implementación de evaluar()."""
 import importlib, json, math, os
 import pytest
-_mod = importlib.import_module(os.environ.get("MOTOR", "evaluador_referencia"))
+_mod = importlib.import_module(os.environ.get("MOTOR", "motor"))
 evaluar = _mod.evaluar
 ESC = json.load(open(os.path.join(os.path.dirname(__file__), "escenarios.json"), encoding="utf-8"))
 

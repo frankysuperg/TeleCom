@@ -33,20 +33,29 @@ Consulta: 26-nov-2026. Precios MXN con IVA salvo indicación; algunas páginas d
 - **F27** Interprojekt – AF-24: EIRP ~33 dBm; precio por terminal — https://interprojekt.pl/es/p/ubiquiti-af-24.html
 - **F28** Zoom Library – 1080p HD: 3.8 Mbps (1:1) / 3.8 up-3.0 down (grupo) — https://library.zoom.com/admin-corner/network-management/quality-of-service-and-network-best-practices-explainer/calculating-bandwidth-usage-for-zoom-meetings-and-phone
 
-## Tipo de dato (para decirlo en la presentación)
+Actualización OM3 del 1-dic-2026. El estimado cubre cable y dos convertidores. Excluye terminaciones SC, latiguillos y mano de obra.
 
-- **norma / hoja de fabricante**: atenuación TIA/ISO, distancias IEEE, specs Ubiquiti/TP-Link/Zoom.
-- **precio_tienda**: Cyberpuerta, Syscom, Newegg MX.
-- **proxy**: precio de un producto equivalente cuando el exacto no es público (convertidores en EUR→MXN, kit MoCA para coaxial).
-- **supuesto**: OM3 por metro, alcance y throughput Wi-Fi 6, margen de desvanecimiento, consumos de PC/cámara/servidor, factor de simultaneidad y margen técnico.
+- **F29** RimeIT - TP-Link MC200CM multimodo SC, 1000 Mbps hasta 550 m. 909 MXN por pieza con IVA. https://rimeit.mx/productos/convertidor-de-medios-1-gbps-fibra-multimodo-sc-rj45-101001000-mbps-alcance-550-m-18045-ft-plug-and-play
+- **F30** Morph Wifi - LinkedPRO LP-IC-OM3-R-06 para interior, 26.08 MXN por metro con IVA. https://morphwifi.com/producto/linkedpro-by-epcom-lp-ic-om3-r-06-cable-de-fibra-optica-multimodo-om3-50-125-6-hilos-138097/
 
-## Pendiente por verificar
+- **F31** RimeIT. MC210CS, 815.62 MXN por pieza con IVA, 1 Gbps hasta 20 km. https://rimeit.mx/productos/convertidor-de-medios-fibra-optica-monomodo-20-km-124-mi-gigabit-ethernet-rj45-puerto-sc-plug-and-play
+- **F32** PLANET. LRP-101C-KIT, tasas por distancia y requisitos del coaxial. https://www.planet.com.tw/en/product/lrp-101c-kit
+- **F33** Link Energy. LRP-101C-KIT, 5404.67 MXN con IVA por juego. https://linkenergy.mx/products/77007
+- **F34** Ubiquiti. AF-24, sensibilidad y capacidad por modulación en FDD. https://dl.ui.com/qsg/AF-24/AF-24_EN.html
+- **F35** Link Energy. AF-24, referencia de 41698.75 MXN por terminal con IVA, listado agotado. https://linkenergy.mx/categories/26-redes-e-it/65878-enlaces-de-backhaul
 
-- **Coaxial RG-59**: Precio del kit Ethernet sobre coaxial (Planet LRP-101C-KIT) con cotización Syscom
-- **Coaxial RG-6**: Precio del kit Gigabit sobre coaxial (StarTech EOC1110K); Distancia 2.4 km es del kit, no distingue RG-6/RG-59
-- **Fibra multimodo OM3**: Cotizar OM3 6 hilos por metro en Syscom (cuenta gratuita); Cotizar SFP/convertidor multimodo en tienda MX
-- **Fibra monomodo OS2**: Precio local de convertidores o SFP monomodo
-- **Wi-Fi 6 (802.11ax)**: Justificar alcance indoor y throughput real con fuente (p. ej. pruebas independientes)
-- **Radioenlace 5 GHz punto a punto**: Tasa de datos por MCS (datasheet airMAX ac); Costo de torre/mástil y alineación
-- **Microondas terrestre 24 GHz (airFiber 24)**: Precio MXN local (Syscom con login); Régimen de uso del espectro 24 GHz en México (fuentes difieren: libre vs licenciado); Sensibilidad RX del datasheet AF-24
-- Parámetros de consumo (cámara IP, PC, servidor), factor de simultaneidad y margen: citar fuente o justificar.
+Las fuentes F31–F35 se revisaron el 1-dic-2026. Para ambos coaxiales se modela el mismo kit PLANET, con la menor tasa de los dos sentidos en el siguiente punto de distancia publicado. El alcance depende de la resistencia del cable y la alimentación. La pérdida del coaxial a 100 MHz es una referencia de cable y el extensor trabaja en otra banda.
+
+En AF-24 se usa la mitad de la capacidad FDD agregada para estimar un sentido simétrico. El modo se selecciona con potencia recibida, sensibilidad y margen de desvanecimiento. El precio corresponde a una referencia sin existencias.
+
+## Supuestos y costos pendientes
+
+Los consumos de PC, cámara y servidor, simultaneidad y margen son supuestos de planeación. En Wi-Fi se supone capacidad compartida en interiores. En LiteBeam la tasa útil por modulación es una aproximación. Verificar las condiciones del sitio, los precios y el equipo ya disponible antes de cotizar instalación. Las notas y referencias por alternativa aparecen en el detalle del simulador.
+
+## Referencias de rendimiento inalámbrico
+
+- **F36** IT Pro, EAP650 con AX200. 97 MB/s a 10 m con canal de 80 MHz. https://www.itpro.com/network-internet/wifi-hotspots/369090/tp-link-omada-eap650-review-an-impressive-gigabit-performer
+- **F37** Ubiquiti. LiteBeam 5AC Gen2, rendimiento total anunciado de 450+ Mbps. https://techspecs.ui.com/uisp/wireless/litebeam-5ac
+- **F38** Ubiquiti. LiteBeam AC Gen 2, tabla de potencia y sensibilidad por modulación. https://www.ui.com/downloads/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf
+
+Wi-Fi usa 776 Mbps como referencia de un cliente y solo dentro del tramo ensayado (10 m). El límite marca el alcance de la evidencia disponible para este perfil. En LiteBeam se toman 450 Mbps agregados como base, con reparto simétrico supuesto del tiempo y ajuste proporcional a la eficiencia del modo. Un presupuesto de instalación ingresado por el usuario se suma a los materiales del enlace y queda separado del puntaje.
