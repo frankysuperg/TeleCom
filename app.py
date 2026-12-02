@@ -24,6 +24,21 @@ META = motor._D["meta"]
 st.set_page_config(page_title="Recomendador de enlaces", page_icon="📡", layout="wide")
 
 
+with open(os.path.join(BASE, "interfaz.css"), encoding="utf-8") as estilos:
+    st.html(f"<style>{estilos.read()}</style>")
+
+
+def mostrar_grafica(figura, altura):
+    figura.update_layout(
+        height=altura, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#252a32", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+    )
+    figura.update_xaxes(gridcolor="#e6e8eb", automargin=True)
+    figura.update_yaxes(gridcolor="#e6e8eb", automargin=True)
+    st.plotly_chart(figura, width="stretch", theme=None)
+
+
 # ------------------------------------------------------------------ estado
 def aplicar_escenario(nombre):
     """Copia un escenario de escenarios.json a los widgets del panel."""
@@ -70,13 +85,14 @@ with st.sidebar:
     st.button("Cargar escenario", on_click=_cargar, width="stretch")
 
     st.subheader("Dispositivos")
-    st.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
+    izq, der = st.columns(2)
+    izq.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
                     help=f"Consumo supuesto: {PARAMS['pc']['valor']} Mbps c/u")
-    st.number_input("Cámaras IP 4K / HD", 0, 5000, step=1, key="camaras_ip",
+    der.number_input("Cámaras IP 4K / HD", 0, 5000, step=1, key="camaras_ip",
                     help=f"Consumo supuesto: {PARAMS['camara_ip']['valor']} Mbps c/u")
-    st.number_input("Videollamadas simultáneas", 0, 5000, step=1, key="videollamadas",
+    izq.number_input("Videollamadas simultáneas", 0, 5000, step=1, key="videollamadas",
                     help=f"Consumo: {PARAMS['videollamada']['valor']} Mbps c/u (Zoom 1080p)")
-    st.number_input("Servidores", 0, 5000, step=1, key="servidores",
+    der.number_input("Servidores", 0, 5000, step=1, key="servidores",
                     help=f"Consumo supuesto: {PARAMS['servidor']['valor']} Mbps c/u")
 
     st.subheader("Enlace")
@@ -129,7 +145,7 @@ d = entrada["distancia_m"]
 st.title("Simulador y recomendador de enlaces de telecomunicaciones")
 st.caption("Unidad 2 · 2.1 Medios guiados y 2.2 Medios no guiados · motor de reglas, sin IA")
 
-m1, m2, m3, m4 = st.columns(4)
+m1, m2, m3, m4 = st.container(key="resumen").columns([1.15, 1, 1, 1.45])
 m1.metric("Ancho de banda requerido", fmt_mbps(bw))
 m2.metric("Medios viables", len(viables))
 m3.metric("Medios descartados", len(descartados))
@@ -157,7 +173,7 @@ if viables:
     st.header("Ranking de medios viables")
     medallas = ["🥇", "🥈", "🥉"]
     for i, v in enumerate(viables):
-        with st.container(border=True):
+        with st.container(key=f"medio_fila_{i}"):
             c0, c1, c2, c3, c4 = st.columns([3, 1.2, 1.4, 1.4, 1.4])
             c0.markdown(f"### {medallas[i] if i < 3 else f'#{i + 1}'} {v['medio']}")
             c0.caption(f"Tema {v['tema']} · {'Guiado' if v['tipo'] == 'guiado' else 'No guiado'}")
@@ -193,7 +209,7 @@ if viables:
     st.header("Gráficas")
     g1, g2 = st.columns(2)
 
-    with g1:
+    with g1.container(key="grafica_costo"):
         st.subheader("Costo total vs. capacidad")
         df = pd.DataFrame([{"Medio": v["medio"], "Costo (MXN)": v["costo_mxn"],
                             "Capacidad (Mbps)": v["capacidad_mbps"], "Puntaje": v["puntaje"],
@@ -202,41 +218,44 @@ if viables:
         log_y = st.toggle("Escala logarítmica en capacidad", value=True, key="log_y")
         fig = px.scatter(df, x="Costo (MXN)", y="Capacidad (Mbps)", color="Tipo", text="Medio",
                          size="Puntaje", size_max=28, log_y=log_y,
+                         color_discrete_map={"Guiado": "#648edb", "No guiado": "#9ab713"},
                          hover_data={"Puntaje": ":.1f"})
         fig.update_traces(textposition="top center")
         fig.add_hline(y=bw, line_dash="dash", line_color="red",
                       annotation_text=f"Requerido: {bw} Mbps", annotation_position="bottom right")
         fig.update_layout(margin=dict(t=10, b=10), legend_title_text="")
-        st.plotly_chart(fig, width="stretch")
+        mostrar_grafica(fig, 310)
 
-    with g2:
+    with g2.container(key="grafica_curva"):
         st.subheader("Curva de atenuación")
         opciones = {v["id"]: v["medio"] for v in viables}
         elegido = st.selectbox("Medio a graficar", list(opciones), format_func=opciones.get,
                                index=0, key="medio_curva")
         curva = motor.curva_atenuacion(elegido, d)
         fig2 = go.Figure(go.Scatter(x=curva["x_m"], y=curva["y_db"], mode="lines",
-                                    name=opciones[elegido]))
+                                    name=opciones[elegido], line=dict(color="#648edb", width=3)))
         fig2.add_trace(go.Scatter(x=[curva["x_m"][-1]], y=[curva["y_db"][-1]], mode="markers+text",
                                   text=[f"{curva['y_db'][-1]:.1f} dB"], textposition="top left",
                                   marker=dict(size=10), showlegend=False))
         fig2.update_layout(xaxis_title="Distancia (m)", yaxis_title="Pérdida (dB)",
                            margin=dict(t=10, b=10), showlegend=False)
-        st.plotly_chart(fig2, width="stretch")
+        mostrar_grafica(fig2, 310)
         st.caption(curva["etiqueta"])
 
-    st.subheader("¿Por qué ganó este medio?")
-    pu = r["pesos_usados"]
-    filas = []
-    for v in viables:
-        for k, nombre in (("costo", "Costo"), ("margen", "Margen BW"), ("fiabilidad", "Fiabilidad")):
-            filas.append({"Medio": v["medio"], "Criterio": nombre,
-                          "Aporte al puntaje": round(pu[k] * v["subpuntajes"][k], 1)})
-    fig3 = px.bar(pd.DataFrame(filas), x="Aporte al puntaje", y="Medio", color="Criterio",
-                  orientation="h", barmode="stack")
-    fig3.update_layout(margin=dict(t=10, b=10), legend_title_text="",
-                       yaxis=dict(categoryorder="total ascending"))
-    st.plotly_chart(fig3, width="stretch")
+    with st.container(key="grafica_puntaje"):
+        st.subheader("¿Por qué ganó este medio?")
+        pu = r["pesos_usados"]
+        filas = []
+        for v in viables:
+            for k, nombre in (("costo", "Costo"), ("margen", "Margen BW"), ("fiabilidad", "Fiabilidad")):
+                filas.append({"Medio": v["medio"], "Criterio": nombre,
+                              "Aporte al puntaje": round(pu[k] * v["subpuntajes"][k], 1)})
+        fig3 = px.bar(pd.DataFrame(filas), x="Aporte al puntaje", y="Medio", color="Criterio",
+                      orientation="h", barmode="stack",
+                      color_discrete_sequence=["#d5e940", "#91b5f6", "#a5acb8"])
+        fig3.update_layout(margin=dict(t=10, b=10), legend_title_text="",
+                           yaxis=dict(categoryorder="total ascending"))
+        mostrar_grafica(fig3, max(225, 32 * len(viables) + 95))
 
 # -------------------------------------------------------------- descartados
 st.header("Medios descartados")

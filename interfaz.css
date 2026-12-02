@@ -1,0 +1,74 @@
+.stApp {
+    --panel: #fbfcfd;
+    --line: #dfe2e6;
+    --lime: #e4f900;
+}
+
+[data-testid="stHeader"] { background: transparent; }
+.stMainBlockContainer {
+    max-width: 1540px;
+    padding: 3rem clamp(1rem, 2.4vw, 2.6rem) 1.5rem;
+}
+[data-testid="stVerticalBlock"] { gap: .48rem; }
+.stApp h1, .stApp h2, .stApp h3 {
+    line-height: 1.16;
+    letter-spacing: -.035em;
+    padding: .25rem 0;
+}
+.stApp h1 { font-size: clamp(1.55rem, 2.3vw, 2.35rem); }
+.stApp h2 { margin-top: .45rem; font-size: 1.32rem; }
+.stApp h3 { font-size: 1.03rem; }
+
+[data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+[data-testid="stSidebarUserContent"] { padding: .5rem 1.15rem 1rem; }
+[data-testid="stSidebar"] h1 { font-size: 1.36rem; }
+[data-testid="stSidebar"] h3 { padding-top: .55rem; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .3rem; }
+[data-testid="stSidebar"] .stButton button {
+    background: #191c21;
+    color: white;
+    border-radius: 2rem;
+}
+
+.st-key-resumen [data-testid="stMetric"], .st-key-grafica_costo,
+.st-key-grafica_curva, .st-key-grafica_puntaje,
+[class*="st-key-medio_fila_"] {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    padding: .75rem .9rem;
+}
+.st-key-resumen [data-testid="stColumn"]:first-child [data-testid="stMetric"] {
+    background: var(--lime);
+    border-color: var(--lime);
+}
+.st-key-resumen [data-testid="stMetric"] { height: 100%; min-height: 5rem; }
+[data-testid="stMetricLabel"] p { font-size: .78rem; }
+[data-testid="stMetricValue"] {
+    font-size: 1.4rem;
+    font-weight: 650;
+    line-height: 1.17;
+    letter-spacing: -.035em;
+}
+[data-testid="stMetricValue"] > div { white-space: normal; overflow-wrap: anywhere; }
+[class*="st-key-medio_fila_"] [data-testid="stMetricValue"] { font-size: 1.08rem; }
+[data-testid="stExpander"] details {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+}
+[data-testid="stExpander"] summary { padding-block: .35rem; }
+@media (max-width: 640px) {
+    .stMainBlockContainer { padding-inline: .8rem; }
+    .st-key-resumen [data-testid="stHorizontalBlock"],
+    [class*="st-key-medio_fila_"] > [data-testid="stHorizontalBlock"] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem;
+    }
+    .st-key-resumen [data-testid="stColumn"],
+    [class*="st-key-medio_fila_"] [data-testid="stColumn"] { width: 100%; min-width: 0; }
+    [class*="st-key-medio_fila_"] > [data-testid="stHorizontalBlock"] > :first-child {
+        grid-column: 1 / -1;
+    }
+}
