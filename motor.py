@@ -56,8 +56,8 @@ def ancho_banda_requerido(disp):
     desglose = {}
     for k_entrada, k_param in claves.items():
         n = disp.get(k_entrada, 0)
-        if n < 0:
-            raise ValueError(f"{k_entrada} no puede ser negativo")
+        if type(n) is not int or n < 0:
+            raise ValueError(f"{k_entrada} debe ser un entero no negativo")
         desglose[k_entrada] = round(n * p[k_param]["valor"], 2)
     base = sum(desglose.values())
     sim = c["factor_simultaneidad"]["valor"]
@@ -79,14 +79,13 @@ def _capacidad(m, d):
     if m["tipo"] == "guiado":
         for t in m["velocidad_por_distancia"]:
             if d <= t["hasta_m"]:
-                return t["mbps"], {}
+                return t["mbps"], {"hasta_m": t["hasta_m"]}
         return 0, {}
 
     dmax = m.get("distancia_max_m")
-    if m["modelo_alcance"] == "distancia_fija":
-        return (m["velocidad_real_estimada_mbps"] if d <= dmax else 0), {}
-
     fspl = fspl_db(d / 1000, m["frecuencia_mhz"])
+    if m["modelo_alcance"] in ("distancia_fija", "referencia_medida"):
+        return (m["velocidad_real_estimada_mbps"] if d <= dmax else 0), {"fspl_db": round(fspl, 2)}
     gan = m["ganancia_antena_dbi"]
     fade = m["margen_desvanecimiento_db"]
 
@@ -108,12 +107,17 @@ def _capacidad(m, d):
         if mejor is None:
             return 0, info
         info.update(mcs=mejor[1], prx_dbm=round(mejor[2], 1))
-        return round(m["velocidad_real_estimada_mbps"] * mejor[0] / eff_max, 1), info
+        base = m["velocidad_nominal_mbps"] * m["fraccion_sentido"]
+        return round(base * mejor[0] / eff_max, 1), info
 
-    # Microondas: sin sensibilidad RX en la ficha -> límite = distancia_max_m
     prx = m["eirp_dbm"] + gan - fspl
     info = {"fspl_db": round(fspl, 2), "prx_dbm": round(prx, 1)}
-    return (m["velocidad_real_estimada_mbps"] if d <= dmax else 0), info
+    for modo in m["tabla_fdd"]:
+        if prx - fade >= modo["sens_dbm"]:
+            info.update(mcs=modo["mod"], agregada_mbps=modo["agregada_mbps"])
+            return modo["agregada_mbps"] / 2, info
+    info["mejor_margen_db"] = round(prx - fade - min(t["sens_dbm"] for t in m["tabla_fdd"]), 1)
+    return 0, info
 
 
 # --------------------------------------------------------------------- filtros
@@ -129,7 +133,10 @@ def _motivos(m, d, bw, cond):
     dmax = m.get("distancia_max_m")
     cap, info = 0, {}
     if dmax and d > dmax:
-        r.append(("distancia", f"Distancia {d:g} m excede el máximo de {dmax:g} m"))
+        if m.get("modelo_alcance") == "referencia_medida":
+            r.append(("distancia", f"A {d:g} m falta una medición: el perfil de rendimiento disponible cubre hasta {dmax:g} m."))
+        else:
+            r.append(("distancia", f"Distancia {d:g} m excede el máximo de {dmax:g} m"))
     else:
         cap, info = _capacidad(m, d)
         if cap == 0:
@@ -146,7 +153,7 @@ def _motivos(m, d, bw, cond):
 def _validar(entrada):
     disp = entrada.get("dispositivos", {})
     d = entrada.get("distancia_m")
-    if d is None or d <= 0:
+    if type(d) not in (int, float) or not math.isfinite(d) or d <= 0:
         raise ValueError("distancia_m debe ser > 0")
     c = entrada.get("condiciones", {})
     cond = {"alta_emi": bool(c.get("alta_emi", False)),
@@ -162,7 +169,9 @@ def _pesos(entrada, cond):
     s = sum(p.values())
     if s == 0:
         raise ValueError("Los pesos no pueden ser todos cero")
-    return {k: round(v / s, 3) for k, v in p.items()}
+    if not math.isfinite(s):
+        raise ValueError("Los pesos deben ser finitos")
+    return {k: v / s for k, v in p.items()}
 
 
 def evaluar(entrada):
@@ -202,11 +211,12 @@ def evaluar(entrada):
                    "margen": min(v["margen_mbps"] / max(bw, 1), 1.0),
                    "fiabilidad": v["fiabilidad"]}
             v["subpuntajes"] = {k: round(100 * x, 1) for k, x in sub.items()}
-            v["puntaje"] = round(100 * sum(pesos[k] * sub[k] for k in pesos), 1)
+            v["aportes"] = {k: pesos[k] * v["subpuntajes"][k] for k in pesos}
+            v["puntaje"] = round(sum(v["aportes"].values()), 1)
         viables.sort(key=lambda v: (-v["puntaje"], v["costo_mxn"], v["id"]))
 
     return {"ancho_banda_requerido_mbps": bw, "desglose_ancho_banda": desglose_bw,
-            "pesos_usados": pesos, "recomendado": viables[0]["id"] if viables else None,
+            "pesos_usados": pesos, "recomendado": viables[0]["id"] if viables and bw > 0 else None,
             "viables": viables, "descartados": descartados}
 
 

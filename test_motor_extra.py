@@ -20,6 +20,17 @@ def test_atenuacion_total_cat5e_100m():
     assert motor.atenuacion_total_db("utp_cat5e", 100) == pytest.approx(24.0)
 
 
+def test_enlace_om3_con_convertidores_gigabit():
+    for distancia in (250, 550):
+        r = motor.evaluar(_entrada(distancia))
+        assert _por_id(r["viables"], "fibra_om3")["capacidad_mbps"] == 1000
+
+    por_distancia = motor.evaluar(_entrada(551))
+    assert _por_id(por_distancia["descartados"], "fibra_om3")["codigo"] == "distancia"
+    por_demanda = motor.evaluar(_entrada(250, pcs=250))
+    assert _por_id(por_demanda["descartados"], "fibra_om3")["codigo"] == "velocidad"
+
+
 def test_atenuacion_fibra_os2_10km():
     assert motor.atenuacion_total_db("fibra_os2", 10000) == pytest.approx(4.0)
 
@@ -44,7 +55,7 @@ def test_curva_inalambrico_usa_fspl():
 def test_radio_velocidad_depende_de_la_distancia():
     cerca = _por_id(motor.evaluar(_entrada(1000, se_puede_cablear=False))["viables"], "radio_5ghz")
     lejos = _por_id(motor.evaluar(_entrada(20000, se_puede_cablear=False))["viables"], "radio_5ghz")
-    assert cerca["capacidad_mbps"] == pytest.approx(300)
+    assert cerca["capacidad_mbps"] == pytest.approx(225)
     assert 0 < lejos["capacidad_mbps"] < cerca["capacidad_mbps"]
 
 
@@ -92,3 +103,43 @@ def test_entrada_invalida():
         motor.evaluar(dict(_entrada(80), pesos={"costo": 0, "margen": 0, "fiabilidad": 0}))
     with pytest.raises(ValueError):
         motor.evaluar(_entrada(80, pcs=-1))
+
+
+def test_costo_y_capacidad_de_os2_en_nave():
+    v = _por_id(motor.evaluar(_entrada(250))["viables"], "fibra_os2")
+    assert v["capacidad_mbps"] == 1000
+    assert v["costo_mxn"] == pytest.approx(2 * 815.62 + 250 * 12.70)
+    assert _por_id(motor.evaluar(_entrada(250, pcs=250))["descartados"], "fibra_os2")["codigo"] == "velocidad"
+
+
+@pytest.mark.parametrize("distancia,tasa", [(400, 93), (401, 87), (800, 75), (1000, 55)])
+def test_coaxiales_con_el_kit_presupuestado(distancia, tasa):
+    viables = motor.evaluar(_entrada(distancia))["viables"]
+    for medio in ("coax_rg59", "coax_rg6"):
+        v = _por_id(viables, medio)
+        assert v["capacidad_mbps"] == tasa
+        assert v["costo_desglose"]["equipo_mxn"] == 5404.67
+
+
+def test_microondas_compara_un_sentido_y_adapta_el_modo():
+    cerca, lejos = [_por_id(motor.evaluar(_entrada(d))["viables"], "microondas_24ghz")
+                    for d in (500, 13000)]
+    assert cerca["capacidad_mbps"] == 750
+    assert lejos["capacidad_mbps"] == lejos["detalle_enlace"]["agregada_mbps"] / 2 < 750
+
+
+def test_pesos_y_barras_reproducen_el_puntaje():
+    r = motor.evaluar(dict(_entrada(80), pesos=dict(costo=1, margen=1, fiabilidad=1)))
+    assert sum(r["pesos_usados"].values()) == pytest.approx(1)
+    for v in r["viables"]:
+        assert round(sum(v["aportes"].values()), 1) == v["puntaje"] <= 100
+
+
+def test_sin_demanda_no_se_recomienda_comprar_un_enlace():
+    assert motor.evaluar(_entrada(100, pcs=0))["recomendado"] is None
+
+def test_perfil_wifi_se_limita_a_la_distancia_con_evidencia():
+    wifi = _por_id(motor.evaluar(_entrada(10))["viables"], "wifi6")
+    assert wifi["capacidad_mbps"] == 97 * 8
+    fuera = _por_id(motor.evaluar(_entrada(11))["descartados"], "wifi6")
+    assert "medición" in fuera["motivo"]
