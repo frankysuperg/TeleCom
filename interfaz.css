@@ -110,3 +110,165 @@
 @media (max-width: 640px) {
     .stMainBlockContainer { padding-inline: .8rem; }
 }
+
+/* ---- Flecha para plegar / desplegar el panel ---- */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stExpandSidebarButton"] {
+    background: var(--lime);
+    color: #191c21;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+}
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stExpandSidebarButton"]:hover { filter: brightness(.95); }
+
+/* ---- Panel compacto y centrado ---- */
+[data-testid="stSidebar"][aria-expanded="true"] { width: 19rem !important; }
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding: 0 .9rem .8rem;
+}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .2rem; }
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h3 { text-align: center; }
+[data-testid="stSidebar"] h3 { padding: .35rem 0 .1rem; font-size: .95rem; }
+[data-testid="stSidebar"] label p,
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
+    justify-content: center;
+    text-align: center;
+    font-size: .8rem;
+}
+[data-testid="stSidebar"] input { text-align: center; }
+[data-testid="stSidebar"] .stCheckbox,
+[data-testid="stSidebar"] [data-testid="stToggle"] { justify-content: center; }
+[data-testid="stSidebar"] .stButton,
+[data-testid="stSidebar"] .stDownloadButton { display: flex; justify-content: center; }
+[data-testid="stSidebar"] [data-testid="stExpander"] summary { justify-content: center; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { text-align: center; }
+
+/* ---- Tarjetas del ranking: toda la tarjeta es el botón que abre el desglose ---- */
+[class*="st-key-medio_fila_"] {
+    position: relative;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+[class*="st-key-medio_fila_"]:hover {
+    transform: translateY(-3px);
+    border-color: #191c21;
+    box-shadow: 0 8px 22px rgba(25, 28, 33, .14);
+}
+/* El botón se estira sobre toda la tarjeta (sus contenedores no deben ser "relative"). */
+[class*="st-key-abrir_"], [class*="st-key-abrir_"] [data-testid="stElementContainer"],
+[class*="st-key-abrir_"] [data-testid="stButton"] { position: static; }
+[class*="st-key-abrir_"] button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: 1.1rem;
+    box-shadow: none;
+    color: #5b6370;
+    font-size: .8rem;
+    cursor: pointer;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: .6rem;
+    z-index: 0;
+}
+[class*="st-key-abrir_"] button:hover { background: transparent; color: #191c21; }
+[class*="st-key-abrir_"] button:focus-visible { outline: 2px solid #191c21; outline-offset: -2px; }
+/* Métricas y ayudas por encima de la capa clicable, para que sus tooltips sigan funcionando. */
+[class*="st-key-medio_fila_"] [class*="st-key-cifras_medio_"],
+[class*="st-key-medio_fila_"] [data-testid="stCaptionContainer"] { position: relative; z-index: 1; }
+
+/* ---- Ventana emergente: fondo borroso detrás, tarjeta blanca sólida ---- */
+[data-testid="stDialog"] {
+    background: rgba(25, 28, 33, .35);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+[data-testid="stDialog"] div[role="dialog"],
+[data-testid="stDialog"] div[role="dialog"] > div,
+[data-testid="stDialog"] div[role="dialog"] [data-testid="stVerticalBlock"] {
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    opacity: 1 !important;
+    color: #191c21;
+}
+/* Tarjeta centrada con el mismo margen (2rem) en los cuatro lados.
+   Si el contenido es largo, el scroll ocurre dentro de la tarjeta, no en la pantalla. */
+[data-testid="stDialog"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    padding: 2rem !important;
+    overflow: hidden !important;
+}
+[data-testid="stDialog"] > :has([role="dialog"]),
+[data-testid="stDialog"] :has(> [role="dialog"]) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+[data-testid="stDialog"] [role="dialog"] {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    flex: 0 1 auto !important;
+    width: min(62rem, 100%) !important;
+    max-width: 100% !important;
+    max-height: calc(100vh - 4rem) !important;
+    max-height: calc(100dvh - 4rem) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    border: 1px solid #dfe2e6;
+    border-radius: 1.4rem;
+    box-shadow: 0 24px 70px rgba(25, 28, 33, .35);
+}
+[data-testid="stDialog"] [role="dialog"] > div { max-height: none !important; overflow: visible !important; }
+[data-testid="stDialog"] div[role="dialog"] p,
+[data-testid="stDialog"] div[role="dialog"] li,
+[data-testid="stDialog"] div[role="dialog"] span,
+[data-testid="stDialog"] div[role="dialog"] label,
+[data-testid="stDialog"] div[role="dialog"] h2 { color: #191c21; }
+[data-testid="stDialog"] div[role="dialog"] [data-testid="stCaptionContainer"] p { color: #5b6370; }
+[data-testid="stDialog"] div[role="dialog"] [data-testid="stProgress"] > div > div { background: #e6e8eb; }
+[data-testid="stDialog"] [data-testid="stVerticalBlock"] { gap: .7rem; }
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"] { font-size: 1rem; line-height: 1.6; }
+[data-testid="stDialog"] button[aria-label="Close"] {
+    background: var(--lime, #e4f900);
+    color: #191c21;
+    border-radius: 50%;
+}
+/* ---- Quitar el cuadro de atrás y dejar la tarjeta blanca ---- */
+[data-testid="stDialog"] > :has([role="dialog"]),
+[data-testid="stDialog"] :has(> [role="dialog"]):not([role="dialog"]) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+[data-testid="stDialog"] [role="dialog"] {
+    background: #ffffff !important;
+    opacity: 1 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+[data-testid="stDialog"] [role="dialog"] > div,
+[data-testid="stDialog"] [role="dialog"] [data-testid="stVerticalBlock"] {
+    background: transparent !important;
+}

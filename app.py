@@ -43,7 +43,8 @@ TIPOS_DE_MEDIO = {
 PARAMS = motor._D["parametros_dispositivos_mbps"]
 META = motor._D["meta"]
 
-st.set_page_config(page_title="Recomendador de enlaces", page_icon="📡", layout="wide")
+st.set_page_config(page_title="Recomendador de enlaces", page_icon="📡",
+                   layout="wide", initial_sidebar_state="expanded")
 
 
 with open(os.path.join(BASE, "interfaz.css"), encoding="utf-8") as estilos:
@@ -121,17 +122,17 @@ def mxn(x):
 
 # ------------------------------------------------------------ panel de control
 with st.sidebar:
-    st.title("Panel de control")
-
-    st.subheader("Escenarios de ejemplo")
-    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
-    st.selectbox("Escenario", list(ESCENARIOS), key="preset",
+    st.title("Escenarios")
+    st.selectbox("", list(ESCENARIOS), key="preset",
                  format_func=lambda k: ESCENARIOS[k]["descripcion"])
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.button("Cargar escenario", on_click=_cargar, width="stretch")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     archivos = st.expander("Guardar o cargar mi escenario")
 
-    st.subheader("Dispositivos")
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
+    st.subheader("Dispositivos")
+    st.markdown("<div style='height: 1.8rem'></div>", unsafe_allow_html=True)
     izq, der = st.columns(2)
     izq.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['pc']['valor']} Mbps**."))
@@ -143,6 +144,7 @@ with st.sidebar:
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['servidor']['valor']} Mbps**."))
 
     st.subheader("Enlace")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.session_state.setdefault("distancia_exacta", st.session_state["distancia_m"])
     st.slider("Distancia del enlace", 10, 20000, step=1, key="distancia_m",
               format="%d m", on_change=sincronizar_distancia, args=("distancia_m", "distancia_exacta"))
@@ -150,6 +152,7 @@ with st.sidebar:
                     on_change=sincronizar_distancia, args=("distancia_exacta", "distancia_m"))
 
     st.subheader("Condiciones")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.checkbox("Alta interferencia electromagnética (EMI)", key="alta_emi")
     st.checkbox("Terreno imposible de cablear", key="imposible_cablear")
     st.checkbox("Línea de vista despejada (LOS)", key="linea_de_vista")
@@ -262,6 +265,70 @@ with recomendador:
                            exportacion.to_csv(index=False).encode("utf-8-sig"),
                            file_name="ranking_medios.csv", mime="text/csv", key="exportar_ranking",
                            help="Incluye los medios viables en orden, sus costos aproximados en MXN, capacidad, demanda y pesos del escenario actual.")
+        def desglose_medio(i, v):
+            """Contenido del desglose; se muestra dentro de la ventana emergente."""
+            ficha = motor.MEDIOS[v["id"]]
+            costo = ficha["costo"]
+            pesos = r["pesos_usados"]
+            st.markdown(EXPLICACIONES[ficha["id"]])
+            st.markdown(f"**En este escenario**, a **{fmt_dist(d)}** ofrece "
+                        f"**{fmt_mbps(v['capacidad_mbps'])}** frente a una demanda de **{fmt_mbps(bw)}**. "
+                        f"Quedan **{fmt_mbps(v['margen_mbps'])}** disponibles.")
+            if i == 0 and len(viables) > 1:
+                segundo = viables[1]
+                ventajas = [k for k in pesos if v["aportes"][k] > segundo["aportes"][k]]
+                if ventajas and v["puntaje"] > segundo["puntaje"]:
+                    clave = max(ventajas, key=lambda k: v["aportes"][k] - segundo["aportes"][k])
+                    etiqueta = {"costo": "costo de los materiales", "margen": "margen de capacidad",
+                                "fiabilidad": "resistencia a interferencias"}[clave]
+                    st.markdown(f"Frente a **{segundo['medio']}**, la mayor ventaja en el puntaje viene del "
+                                f"criterio **{etiqueta}**. Ese criterio aporta **{v['aportes'][clave]:.2f} puntos** "
+                                f"a esta opción y **{segundo['aportes'][clave]:.2f}** a la segunda.")
+                elif v["puntaje"] == segundo["puntaje"]:
+                    st.caption("Ambos medios tienen el mismo puntaje. Aparece primero el de menor costo. Si también cuestan lo mismo, se ordenan por su clave en el catálogo.")
+            a = st.container()
+            cd = v["costo_desglose"]
+            a.markdown("**Costo aproximado (MXN)**")
+            a.markdown(f"- Equipo presupuestado: {mxn(cd['equipo_mxn'])}\n"
+                       f"- Cable ({fmt_dist(d)}): {mxn(cd['cable_mxn'])}\n"
+                       f"- **Total: {mxn(v['costo_mxn'])}**")
+            fuentes = motor._D["fuentes"]
+            ids = dict.fromkeys(ficha["fuentes_costo"] + ficha["fuentes_velocidad"] + ficha["atenuacion"]["fuentes"])
+            a.caption(costo["nota"].replace("$", r"\$"))
+            instalacion = a.number_input(
+                "Cotización adicional de instalación (MXN)", min_value=0.0, value=None,
+                key=f"instalacion_{v['id']}_{d}", placeholder="Sin cotización",
+                help=ayuda("Introduce el importe adicional cotizado para **este enlace y distancia**.",
+                           "El ranking compara materiales; este importe sirve para calcular tu presupuesto instalado."),
+            )
+            if instalacion is not None:
+                a.markdown(f"Materiales + instalación: **{mxn(v['costo_mxn'] + instalacion)} MXN**")
+
+            a.markdown("Fuentes: " + " · ".join(f"[{k}]({fuentes[k]['url']})" for k in ids))
+            if v["atenuacion_total_db"] is not None:
+                a.markdown(f"**Atenuación total:** {v['atenuacion_total_db']} dB")
+            if v["fspl_db"] is not None:
+                a.markdown(f"**Pérdida en espacio libre (FSPL):** {v['fspl_db']} dB")
+                det = v["detalle_enlace"]
+                if det.get("mcs"):
+                    a.markdown(f"**Modulación elegida:** {det['mcs']} · "
+                               f"Prx {det['prx_dbm']} dBm")
+            b = st.container()
+            b.markdown("**Subpuntajes (0-100)**")
+            for k, nombre in (("costo", "Costo"), ("margen", "Margen de ancho de banda"),
+                              ("fiabilidad", "Resistencia a EMI")):
+                b.progress(v["subpuntajes"][k] / 100,
+                           text=f"{nombre}: {v['subpuntajes'][k]} (peso {r['pesos_usados'][k]:.0%})")
+            if v["confianza_datos"] != "alta":
+                st.warning(f"Confianza de los datos: **{v['confianza_datos']}**. "
+                           + ("; ".join(v["por_verificar"]) if v["por_verificar"] else ""))
+
+        def abrir_desglose(i, v):
+            @st.dialog(f"{i + 1}. {v['medio']}", width="large")
+            def _dialogo():
+                desglose_medio(i, v)
+            _dialogo()
+
         tarjetas = st.container(key="tarjetas_ranking")
         for i, v in enumerate(viables):
             with tarjetas.container(key=f"medio_fila_{i}"):
@@ -312,59 +379,8 @@ with recomendador:
                 cifras.metric("Capacidad", fmt_mbps(v["capacidad_mbps"]), help=ayuda_cap)
                 cifras.metric("Margen AB", fmt_mbps(v["margen_mbps"]),
                           help=ayuda(f"Capacidad: **{v['capacidad_mbps']:g} Mbps**.", f"Demanda: **{bw:g} Mbps**.", f"Capacidad − demanda ≈ **{v['margen_mbps']:g} Mbps** disponibles."))
-                with st.expander("Cómo funciona y por qué es viable · costos y puntaje"):
-                    st.markdown(EXPLICACIONES[ficha["id"]])
-                    st.markdown(f"**En este escenario**, a **{fmt_dist(d)}** ofrece "
-                                f"**{fmt_mbps(v['capacidad_mbps'])}** frente a una demanda de **{fmt_mbps(bw)}**. "
-                                f"Quedan **{fmt_mbps(v['margen_mbps'])}** disponibles.")
-                    if i == 0 and len(viables) > 1:
-                        segundo = viables[1]
-                        ventajas = [k for k in pesos if v["aportes"][k] > segundo["aportes"][k]]
-                        if ventajas and v["puntaje"] > segundo["puntaje"]:
-                            clave = max(ventajas, key=lambda k: v["aportes"][k] - segundo["aportes"][k])
-                            etiqueta = {"costo": "costo de los materiales", "margen": "margen de capacidad",
-                                        "fiabilidad": "resistencia a interferencias"}[clave]
-                            st.markdown(f"Frente a **{segundo['medio']}**, la mayor ventaja en el puntaje viene del "
-                                        f"criterio **{etiqueta}**. Ese criterio aporta **{v['aportes'][clave]:.2f} puntos** "
-                                        f"a esta opción y **{segundo['aportes'][clave]:.2f}** a la segunda.")
-                        elif v["puntaje"] == segundo["puntaje"]:
-                            st.caption("Ambos medios tienen el mismo puntaje. Aparece primero el de menor costo. Si también cuestan lo mismo, se ordenan por su clave en el catálogo.")
-                    a = st.container()
-                    cd = v["costo_desglose"]
-                    a.markdown("**Costo aproximado (MXN)**")
-                    a.markdown(f"- Equipo presupuestado: {mxn(cd['equipo_mxn'])}\n"
-                               f"- Cable ({fmt_dist(d)}): {mxn(cd['cable_mxn'])}\n"
-                               f"- **Total: {mxn(v['costo_mxn'])}**")
-                    fuentes = motor._D["fuentes"]
-                    ids = dict.fromkeys(ficha["fuentes_costo"] + ficha["fuentes_velocidad"] + ficha["atenuacion"]["fuentes"])
-                    a.caption(costo["nota"].replace("$", r"\$"))
-                    instalacion = a.number_input(
-                        "Cotización adicional de instalación (MXN)", min_value=0.0, value=None,
-                        key=f"instalacion_{v['id']}_{d}", placeholder="Sin cotización",
-                        help=ayuda("Introduce el importe adicional cotizado para **este enlace y distancia**.",
-                                   "El ranking compara materiales; este importe sirve para calcular tu presupuesto instalado."),
-                    )
-                    if instalacion is not None:
-                        a.markdown(f"Materiales + instalación: **{mxn(v['costo_mxn'] + instalacion)} MXN**")
-
-                    a.markdown("Fuentes: " + " · ".join(f"[{k}]({fuentes[k]['url']})" for k in ids))
-                    if v["atenuacion_total_db"] is not None:
-                        a.markdown(f"**Atenuación total:** {v['atenuacion_total_db']} dB")
-                    if v["fspl_db"] is not None:
-                        a.markdown(f"**Pérdida en espacio libre (FSPL):** {v['fspl_db']} dB")
-                        det = v["detalle_enlace"]
-                        if det.get("mcs"):
-                            a.markdown(f"**Modulación elegida:** {det['mcs']} · "
-                                       f"Prx {det['prx_dbm']} dBm")
-                    b = st.container()
-                    b.markdown("**Subpuntajes (0-100)**")
-                    for k, nombre in (("costo", "Costo"), ("margen", "Margen de ancho de banda"),
-                                      ("fiabilidad", "Resistencia a EMI")):
-                        b.progress(v["subpuntajes"][k] / 100,
-                                   text=f"{nombre}: {v['subpuntajes'][k]} (peso {r['pesos_usados'][k]:.0%})")
-                    if v["confianza_datos"] != "alta":
-                        st.warning(f"Confianza de los datos: **{v['confianza_datos']}**. "
-                                   + ("; ".join(v["por_verificar"]) if v["por_verificar"] else ""))
+                if st.button("Ver desglose", key=f"abrir_{i}", width="stretch"):
+                    abrir_desglose(i, v)
 
         # ------------------------------------------------------------- gráficas
         st.header("Gráficas")
