@@ -120,6 +120,15 @@ def _capacidad(m, d):
     return 0, info
 
 
+def capacidad_a_distancia(medio_id, distancia_m):
+    """Capacidad del perfil a esa distancia, antes de aplicar condiciones del sitio."""
+    medio = MEDIOS[medio_id]
+    limite = medio.get("distancia_max_m")
+    if limite is not None and distancia_m > limite:
+        return None if medio.get("modelo_alcance") == "referencia_medida" else 0
+    return _capacidad(medio, distancia_m)[0]
+
+
 # --------------------------------------------------------------------- filtros
 def _motivos(m, d, bw, cond):
     """Todas las razones de descarte (lista de (codigo, texto)) y la capacidad."""

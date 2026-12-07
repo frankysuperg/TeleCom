@@ -6,13 +6,13 @@
     "iva_incluido": "según tienda (ver nota de cada medio)",
     "tc_usd_mxn": 18.4677,
     "tc_eur_mxn": 20.2969,
-    "aviso": "Algunas páginas de tienda muestran capturas previas (fechas de envío jul–sep 2026). Reconfirmar precios antes de la entrega.",
+    "aviso": "Precios de referencia por materiales. Cada nota indica fecha, alcance y exclusiones. RG-59 y AF-24 conservan referencias históricas pendientes de confirmar; el IVA del cable RG-6 requiere confirmación. Reconfirmar todos los precios antes de comprar.",
     "formulas": {
       "fspl_db": "20*log10(d_km)+20*log10(f_MHz)+32.44",
       "costo_total": "equipo_mxn + por_metro_mxn * distancia_m",
       "atenuacion_total_db": "db_por_km * distancia_m / 1000"
     },
-    "fecha_actualizacion": "2026-12-01"
+    "fecha_actualizacion": "2026-12-07"
   },
   "parametros_dispositivos_mbps": {
     "pc": {
@@ -208,6 +208,66 @@
       "descripcion": "Ubiquiti. LiteBeam AC Gen 2, tabla de potencia y sensibilidad por modulación.",
       "url": "https://www.ui.com/downloads/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf",
       "fecha_consulta": "2026-12-01"
+    },
+    "F39": {
+      "descripcion": "CTRL+W, PRO-CAT-5E 100% cobre, 305 m, precio consultado $3,465.75 MXN con IVA",
+      "url": "https://ctrlw.mx/p/videovigilancia/bobina-de-cable-de-305-metros-1000-pies-cat5e-alto-desempeno-de-color-pro-cat-5e",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F40": {
+      "descripcion": "LM Soluciones, Hikvision DS-1LN6UZC0B 100% cobre, 305 m, $4,711.19 MXN con IVA",
+      "url": "https://tienda.lmsoluciones.mx/producto/hikvision/DS-1LN6UZC0B",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F41": {
+      "descripcion": "Fluke Networks, índice de referencia SMF-28 a 1310 nm: 1.4677",
+      "url": "https://www.flukenetworks.com/knowledge-base/optifiber/manual-cable-settings-optifiber",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F42": {
+      "descripcion": "CTRL+W, PRO-CAT-6A 305 m, $5,645.13 MXN con IVA",
+      "url": "https://ctrlw.mx/p/videovigilancia/bobina-de-cable-u-utp-cat6a-de-305-metros-1000-pies-color-azul-cm-pro-cat-6a",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F43": {
+      "descripcion": "Satbyte, PLANET LRP-101C-KIT, transmisor y receptor, $5,959.00 MXN con IVA",
+      "url": "https://www.satbyte.mx/redes-e-it/networking/poe-de-largo-alcance/lrp-101c-kit-planet/",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F44": {
+      "descripcion": "Grupo IVIS, MC200CM $1,076.77 por unidad con IVA, sobre pedido; MC210CS $1,008.04 por unidad con IVA, disponible",
+      "url": "https://grupoivis.com.mx/productos/redes-ti/convertidores-de-medios?marca=tp-link",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F45": {
+      "descripcion": "LM Soluciones, LBE-5AC-GEN2, $2,443.97 MXN por unidad con IVA",
+      "url": "https://tienda.lmsoluciones.mx/producto/ubiquiti/LBE-5AC-GEN2",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F46": {
+      "descripcion": "CTRL+W, LP-IC-OM3-R-06 OM3 6 hilos, $26.13 MXN por metro con IVA",
+      "url": "https://ctrlw.mx/p/cableado-estructurado/cable-de-fibra-optica-multimodo-om3-50-125-6-hilos-para-interior-lp-ic-om3-r-06",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F47": {
+      "descripcion": "CTRL+W, LP-IOC-SMF-R-12 monomodo 12 hilos, $29.34 MXN por metro con IVA",
+      "url": "https://ctrlw.mx/p/cableado-estructurado/cable-de-fibra-optica-monomodo-9-125-12-hilos-interior-exterior-tight-lp-ioc-smf-r-12",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F48": {
+      "descripcion": "UnimarQ, TP-Link EAP650 interior, $2,497.00 MXN con IVA, listado en stock",
+      "url": "https://unimarq.mx/access-point-tp-link-p-interior-wi-fi-6-eap650-ultra-slim-ax3000-mu-mimo-1-pto-gigabit-poe-802-3at-omada-mesh-sdn-he160.html",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F49": {
+      "descripcion": "Cyberpuerta, RG6-CCS 305 m, $1,379.00 MXN; envío mostrado $270.00; confirmar IVA al cotizar",
+      "url": "https://www.cyberpuerta.mx/Computo-Hardware/Cables/Bobinas/Bobinas-de-Cable-Coaxial/LinkedPRO-Bobina-de-Cable-Coaxial-RG-6-18-AWG-305-Metros-Negro.html",
+      "fecha_consulta": "2026-12-07"
+    },
+    "F50": {
+      "descripcion": "Ubiquiti US Store, AF-24 $1,495 USD por terminal. Referencia internacional, sin conversión a MXN",
+      "url": "https://store.ui.com/us/en/products/af-24",
+      "fecha_consulta": "2026-12-07"
     }
   },
   "medios": [
@@ -234,19 +294,26 @@
       "vulnerabilidad_emi": "alta",
       "inmune_emi": false,
       "costo": {
-        "por_metro_mxn": 3.05,
+        "por_metro_mxn": 11.3631,
         "equipo_mxn": 0,
-        "nota": "Un rollo de 305 m cuesta $929 MXN. Al dividir el precio entre los metros del rollo, cada metro sale en aproximadamente $3.05 MXN. El cálculo cobra solo la longitud que elegiste. Supone que ya cuentas con puertos de red compatibles; los conectores y el equipo que conecta varios dispositivos (switch) se compran aparte."
+        "nota": "Referencia de cable 100% cobre: LinkedPRO PRO-CAT-5E. Una bobina de 305 m cuesta $3,465.75 MXN con IVA, aproximadamente $11.36 por metro. Se cobra la longitud utilizada; si compras una bobina completa, pagas el total de la bobina. Los conectores, los puertos compatibles y la instalación se cotizan aparte. Precio consultado el 7 de diciembre de 2026, sujeto a cambios.",
+        "fecha_consulta": "2026-12-07",
+        "modelo_referencia": "LinkedPRO PRO-CAT-5E"
       },
       "fuentes_velocidad": [
         "F08",
         "F09"
       ],
       "fuentes_costo": [
-        "F01"
+        "F39"
       ],
       "tipo_dato_costo": "precio_tienda",
-      "confianza": "alta"
+      "confianza": "alta",
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "utp_cat6",
@@ -275,18 +342,25 @@
       "vulnerabilidad_emi": "alta",
       "inmune_emi": false,
       "costo": {
-        "por_metro_mxn": 5.14,
+        "por_metro_mxn": 15.4465,
         "equipo_mxn": 0,
-        "nota": "El rollo de 305 m cuesta $1,569 MXN. El simulador usa $5.14 MXN por cada metro de tu enlace. Para alcanzar la velocidad indicada, los equipos de ambos extremos deben tener puertos compatibles. Los conectores y los equipos se presupuestan aparte."
+        "nota": "Referencia de cable 100% cobre: Hikvision DS-1LN6UZC0B. Una bobina de 305 m cuesta $4,711.19 MXN con IVA, aproximadamente $15.45 por metro. Se cobra la longitud utilizada; si compras una bobina completa, pagas el total de la bobina. Los conectores, los puertos compatibles y la instalación se cotizan aparte. Precio consultado el 7 de diciembre de 2026, sujeto a cambios.",
+        "fecha_consulta": "2026-12-07",
+        "modelo_referencia": "Hikvision DS-1LN6UZC0B"
       },
       "fuentes_velocidad": [
         "F09"
       ],
       "fuentes_costo": [
-        "F02"
+        "F40"
       ],
       "tipo_dato_costo": "precio_tienda",
-      "confianza": "alta"
+      "confianza": "alta",
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "utp_cat6a",
@@ -311,18 +385,25 @@
       "vulnerabilidad_emi": "alta",
       "inmune_emi": false,
       "costo": {
-        "por_metro_mxn": 17.76,
+        "por_metro_mxn": 18.5086,
         "equipo_mxn": 0,
-        "nota": "El rollo de 305 m cuesta $5,416.43 MXN con IVA. El cálculo usa $17.76 MXN por metro de cable sin blindaje metálico. Los conectores y los puertos de red capaces de alcanzar la velocidad indicada se presupuestan aparte."
+        "nota": "Referencia LinkedPRO PRO-CAT-6A de cobre puro. La bobina de 305 m cuesta $5,645.13 MXN con IVA. Cada metro utilizado se valora en aproximadamente $18.51 MXN. Comprar una bobina completa requiere pagar el total. Los conectores, los puertos compatibles y la instalación se cotizan aparte. Consulta de equipos o bobina actualizada el 7 de diciembre de 2026; precios sujetos a cambios.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true
       },
       "fuentes_velocidad": [
         "F09"
       ],
       "fuentes_costo": [
-        "F03"
+        "F42"
       ],
       "tipo_dato_costo": "precio_tienda",
-      "confianza": "alta"
+      "confianza": "alta",
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "coax_rg59",
@@ -360,21 +441,29 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 9.31,
-        "equipo_mxn": 5404.67,
-        "nota": "El precio incluye un par de adaptadores para llevar datos de red por el cable coaxial ($5,404.67 MXN por ambos). Se suman $9.31 MXN por metro de cable. Se supone que ya puedes alimentar el adaptador a través del cable de red. Si necesitas una fuente de alimentación, cotízala junto con los conectores y la instalación."
+        "equipo_mxn": 5959.0,
+        "nota": "El kit PLANET LRP-101C-KIT incluye un transmisor y un receptor por $5,959.00 MXN con IVA. Se suman $9.31 MXN por metro de cable según la referencia histórica del catálogo, pendiente de recotizar. La alimentación compatible, los conectores y la instalación se cotizan aparte. Confirmar la alimentación requerida antes de comprar. Consulta de equipos o bobina actualizada el 7 de diciembre de 2026; precios sujetos a cambios. No se obtuvo precio actual verificable del cable WAM RG59UL-1000B al revisar el 7 de diciembre de 2026; su valor por metro sigue siendo histórico.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true,
+        "estado_cotizacion": "historico_pendiente"
       },
       "fuentes_velocidad": [
         "F32"
       ],
       "fuentes_costo": [
         "F04",
-        "F33"
+        "F43"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
         "Confirmar resistencia del cable inferior a 30 Ω/305 m según PLANET y disponibilidad de alimentación PoE compatible."
-      ]
+      ],
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "coax_rg6",
@@ -411,22 +500,31 @@
       "vulnerabilidad_emi": "media",
       "inmune_emi": false,
       "costo": {
-        "por_metro_mxn": 3.44,
-        "equipo_mxn": 5404.67,
-        "nota": "Para usar este cable se necesita un adaptador en cada extremo. El conjunto cuesta $5,404.67 MXN y cada metro de cable añade $3.44 MXN. Se supone que ya puedes alimentar el adaptador a través del cable de red. La fuente adicional, los conectores y la instalación se cotizan aparte."
+        "por_metro_mxn": 4.5213,
+        "equipo_mxn": 5959.0,
+        "nota": "El cable LinkedPRO RG6-CCS se vende en bobina de 305 m por $1,379.00 MXN, aproximadamente $4.52 por metro. La página consultada no desglosa el IVA del cable; confírmalo antes de cotizar. El envío mostrado de $270.00 se presupuesta aparte. Se suma el kit transmisor y receptor PLANET por $5,959.00 MXN con IVA. La alimentación compatible, los conectores y la instalación se cotizan aparte. Consulta del 7 de diciembre de 2026. Comprar una bobina completa requiere pagar su precio total.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true,
+        "fecha_consulta": "2026-12-07",
+        "estado_cotizacion": "confirmar_iva_cable"
       },
       "fuentes_velocidad": [
         "F32"
       ],
       "fuentes_costo": [
-        "F05",
-        "F33"
+        "F49",
+        "F43"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
         "Confirmar resistencia del cable inferior a 12 Ω/305 m según PLANET y disponibilidad de alimentación PoE compatible."
-      ]
+      ],
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "fibra_om3",
@@ -451,21 +549,30 @@
       "vulnerabilidad_emi": "nula",
       "inmune_emi": true,
       "costo": {
-        "por_metro_mxn": 26.08,
-        "equipo_mxn": 1818,
-        "nota": "Cada extremo necesita un equipo que convierte la señal eléctrica en luz y viceversa. Cada uno cuesta $909 MXN. A eso se suman $26.08 MXN por metro de fibra para interiores, con IVA incluido. Faltan los conectores de fibra, los cables cortos que unen los equipos y la mano de obra."
+        "por_metro_mxn": 26.13,
+        "equipo_mxn": 2153.54,
+        "nota": "El cable LinkedPRO LP-IC-OM3-R-06 tiene 6 hilos y se cotiza por metro a $26.13 MXN con IVA. El cálculo cobra el cable completo por longitud, sin multiplicar por la cantidad de hilos. Se añaden dos convertidores, uno por extremo, por $2,153.54 MXN con IVA en total. Los convertidores MC200CM están sobre pedido. Los conectores, empalmes, conexiones cortas, envío e instalación se cotizan aparte. Para recorridos mayores al tramo comercial se requieren empalmes y revisar el presupuesto óptico. Precios consultados el 7 de diciembre de 2026.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true,
+        "fecha_consulta": "2026-12-07",
+        "estado_cotizacion": "consultado"
       },
       "fuentes_velocidad": [
         "F10",
         "F29"
       ],
       "fuentes_costo": [
-        "F29",
-        "F30"
+        "F46",
+        "F44"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "alta",
-      "verificar": []
+      "verificar": [],
+      "propagacion": {
+        "fraccion_c": 0.67,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "fibra_os2",
@@ -490,20 +597,32 @@
       "vulnerabilidad_emi": "nula",
       "inmune_emi": true,
       "costo": {
-        "por_metro_mxn": 12.7,
-        "equipo_mxn": 1631.24,
-        "nota": "Se incluyen dos equipos que convierten la señal eléctrica en luz y viceversa, uno en cada extremo. Cada uno cuesta $815.62 MXN. El cable añade $12.70 MXN por metro. Los conectores, los cables cortos de conexión y la mano de obra se cotizan aparte."
+        "por_metro_mxn": 29.34,
+        "equipo_mxn": 2016.08,
+        "nota": "El cable LinkedPRO LP-IOC-SMF-R-12 tiene 12 hilos y se cotiza por metro a $29.34 MXN con IVA. El cálculo cobra el cable completo por longitud, sin multiplicar por la cantidad de hilos. Se añaden dos convertidores, uno por extremo, por $2,016.08 MXN con IVA en total. Los conectores, empalmes, conexiones cortas, envío e instalación se cotizan aparte. Para recorridos mayores al tramo comercial se requieren empalmes y revisar el presupuesto óptico. Precios consultados el 7 de diciembre de 2026.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true,
+        "fecha_consulta": "2026-12-07",
+        "estado_cotizacion": "consultado"
       },
       "fuentes_velocidad": [
         "F31"
       ],
       "fuentes_costo": [
-        "F06",
-        "F31"
+        "F47",
+        "F44"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "alta",
-      "verificar": []
+      "verificar": [],
+      "propagacion": {
+        "fraccion_c": 0.6813381481229134,
+        "tipo_dato": "supuesto_referenciado",
+        "fuentes": [
+          "F41"
+        ],
+        "nota": "Referencia de vidrio SMF-28 a 1310 nm: índice de grupo 1.4677 según Fluke Networks. Se calcula v/c = 1/1.4677. Confirmar el vidrio del cable cotizado antes de usarlo como valor certificado."
+      }
     },
     {
       "id": "wifi6",
@@ -526,15 +645,17 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 0,
-        "equipo_mxn": 2885.64,
-        "nota": "El precio cubre un punto de acceso Wi-Fi: el equipo que permite conectar dispositivos de forma inalámbrica. Incluye IVA. El envío y la instalación se pagan aparte."
+        "equipo_mxn": 2497.0,
+        "nota": "Referencia TP-Link EAP650 para interiores: $2,497.00 MXN con IVA por un punto de acceso, listado en stock. Consulta del 7 de diciembre de 2026. Se supone que los dispositivos del escenario ya cuentan con Wi-Fi compatible. El envío, la conexión a la red, la alimentación compatible y la instalación se cotizan aparte.",
+        "fecha_consulta": "2026-12-07",
+        "estado_cotizacion": "consultado"
       },
       "fuentes_velocidad": [
         "F21",
         "F36"
       ],
       "fuentes_costo": [
-        "F20"
+        "F48"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "baja",
@@ -544,6 +665,11 @@
       "prueba_transferencia": {
         "megabytes_s": 97,
         "canal_mhz": 80
+      },
+      "propagacion": {
+        "fraccion_c": 1.0,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
       }
     },
     {
@@ -624,15 +750,17 @@
       "inmune_emi": false,
       "costo": {
         "por_metro_mxn": 0,
-        "equipo_mxn": 4240.94,
-        "nota": "Se necesita un radio en cada extremo. Cada radio cuesta $2,120.47 MXN con IVA. El precio de referencia deja fuera el envío desde Canadá. La presentación individual incluye el adaptador que suministra corriente por el cable de red. El montaje y la alineación de las antenas se cotizan en el sitio."
+        "equipo_mxn": 4887.94,
+        "nota": "El enlace utiliza dos radios Ubiquiti LBE-5AC-GEN2. Cada unidad cuesta $2,443.97 MXN con IVA; el par suma $4,887.94 MXN. El precio es de una tienda mexicana. El envío, los mástiles, el cableado y la alineación se cotizan aparte. Confirma el contenido de la presentación y la alimentación al comprar. Consulta de equipos o bobina actualizada el 7 de diciembre de 2026; precios sujetos a cambios.",
+        "revision": "2026-12-07",
+        "iva_equipo_incluido": true
       },
       "fuentes_velocidad": [
         "F37",
         "F38"
       ],
       "fuentes_costo": [
-        "F22"
+        "F45"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
@@ -640,7 +768,12 @@
         "Validar con una prueba de tráfico el reparto por sentido y la tasa útil por modulación.",
         "Cotizar mástil y alineación según el sitio."
       ],
-      "fraccion_sentido": 0.5
+      "fraccion_sentido": 0.5,
+      "propagacion": {
+        "fraccion_c": 1.0,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     },
     {
       "id": "microondas_24ghz",
@@ -672,7 +805,8 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 83397.5,
-        "nota": "Cada extremo necesita un radio de $41,698.75 MXN con IVA. La tienda mostraba ese precio cuando el equipo estaba agotado. Confirma precio y disponibilidad antes de comprar. Los postes, la obra y el ajuste de la dirección de las antenas se cotizan aparte."
+        "nota": "Referencia histórica mexicana: $41,698.75 MXN con IVA por terminal AF-24, $83,397.50 MXN por dos, publicada con el equipo agotado. No se confirmó una cotización mexicana actual al revisar el 7 de diciembre de 2026. La tienda estadounidense de Ubiquiti publica $1,495 USD por terminal; ese importe no se convierte ni sustituye el costo histórico en MXN. Requiere cotizar disponibilidad, impuestos, importación y envío. Mástiles, obra y alineación se presupuestan aparte.",
+        "estado_cotizacion": "historico_pendiente"
       },
       "fuentes_velocidad": [
         "F34",
@@ -680,12 +814,14 @@
         "F27"
       ],
       "fuentes_costo": [
-        "F35"
+        "F35",
+        "F50"
       ],
       "tipo_dato_costo": "precio_tienda",
       "confianza": "media",
       "verificar": [
-        "Confirmar existencias y precio, margen por lluvia, alineación y condiciones de uso del espectro en el sitio."
+        "Confirmar existencias y precio, margen por lluvia, alineación y condiciones de uso del espectro en el sitio.",
+        "Precio mexicano histórico sin disponibilidad confirmada; cotizar antes de presupuestar."
       ],
       "tabla_fdd": [
         {
@@ -713,7 +849,12 @@
           "sens_dbm": -87,
           "agregada_mbps": 62.5
         }
-      ]
+      ],
+      "propagacion": {
+        "fraccion_c": 1.0,
+        "tipo_dato": "supuesto",
+        "nota": "Aproximación didáctica ajustable. Verificar la velocidad en la ficha del cable instalado."
+      }
     }
   ]
 }

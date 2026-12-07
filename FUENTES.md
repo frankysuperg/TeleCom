@@ -59,3 +59,35 @@ Los consumos de PC, cámara y servidor, simultaneidad y margen son supuestos de 
 - **F38** Ubiquiti. LiteBeam AC Gen 2, tabla de potencia y sensibilidad por modulación. https://www.ui.com/downloads/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf
 
 Wi-Fi usa 776 Mbps como referencia de un cliente y solo dentro del tramo ensayado (10 m). El límite marca el alcance de la evidencia disponible para este perfil. En LiteBeam se toman 450 Mbps agregados como base, con reparto simétrico supuesto del tiempo y ajuste proporcional a la eficiencia del modo. Un presupuesto de instalación ingresado por el usuario se suma a los materiales del enlace y queda separado del puntaje.
+
+
+### Revisión del 7 de diciembre de 2026
+
+Las referencias económicas de Cat 5e y Cat 6 se sustituyeron por cables 100% cobre. Los anteriores EP-CAT-5E-R2 y PRO-CAT-6 eran CCA. Los perfiles de capacidad siguen siendo referencias por categoría que requieren instalación y puertos compatibles.
+
+- F39, CTRL+W, LinkedPRO PRO-CAT-5E, 305 m. Precio observado al abrir la página, $3,465.75 MXN con IVA. https://ctrlw.mx/p/videovigilancia/bobina-de-cable-de-305-metros-1000-pies-cat5e-alto-desempeno-de-color-pro-cat-5e
+- F40, LM Soluciones, Hikvision DS-1LN6UZC0B, 305 m. Precio observado al abrir la página, $4,711.19 MXN con IVA. https://tienda.lmsoluciones.mx/producto/hikvision/DS-1LN6UZC0B
+- F41, Fluke Networks, referencia de índice de grupo 1.4677 para SMF-28 a 1310 nm. La fracción de velocidad es 1/1.4677. Su uso en el laboratorio es una referencia ajustable hasta identificar el vidrio del cable cotizado. https://www.flukenetworks.com/knowledge-base/optifiber/manual-cable-settings-optifiber
+
+Los precios corresponden a consultas puntuales. El modelo prorratea por longitud utilizada. La compra de bobinas completas y los gastos excluidos deben cotizarse por separado. Las capacidades inalámbricas y las condiciones físicas del sitio requieren medición local.
+
+
+### Cotizaciones complementarias del 7 de diciembre de 2026
+
+- F42. CTRL+W, PRO-CAT-6A 305 m, $5,645.13 MXN con IVA. https://ctrlw.mx/p/videovigilancia/bobina-de-cable-u-utp-cat6a-de-305-metros-1000-pies-color-azul-cm-pro-cat-6a
+- F43. Satbyte, PLANET LRP-101C-KIT, transmisor y receptor, $5,959.00 MXN con IVA. https://www.satbyte.mx/redes-e-it/networking/poe-de-largo-alcance/lrp-101c-kit-planet/
+- F44. Grupo IVIS, MC200CM $1,076.77 por unidad con IVA, sobre pedido; MC210CS $1,008.04 por unidad con IVA, disponible. https://grupoivis.com.mx/productos/redes-ti/convertidores-de-medios?marca=tp-link
+- F45. LM Soluciones, LBE-5AC-GEN2, $2,443.97 MXN por unidad con IVA. https://tienda.lmsoluciones.mx/producto/ubiquiti/LBE-5AC-GEN2
+
+Los precios se tomaron de las páginas abiertas. Los convertidores y radios se multiplican por dos. El kit coaxial ya incluye ambos extremos. El cable de fibra y coaxial conserva su referencia histórica y se identifica como pendiente de recotizar en la interfaz. MC200CM figura sobre pedido.
+
+
+### Cierre de revisión de cotizaciones del 7 de diciembre de 2026
+
+- F46. CTRL+W, LP-IC-OM3-R-06 OM3 6 hilos, $26.13 MXN por metro con IVA. https://ctrlw.mx/p/cableado-estructurado/cable-de-fibra-optica-multimodo-om3-50-125-6-hilos-para-interior-lp-ic-om3-r-06
+- F47. CTRL+W, LP-IOC-SMF-R-12 monomodo 12 hilos, $29.34 MXN por metro con IVA. https://ctrlw.mx/p/cableado-estructurado/cable-de-fibra-optica-monomodo-9-125-12-hilos-interior-exterior-tight-lp-ioc-smf-r-12
+- F48. UnimarQ, TP-Link EAP650 interior, $2,497.00 MXN con IVA, listado en stock. https://unimarq.mx/access-point-tp-link-p-interior-wi-fi-6-eap650-ultra-slim-ax3000-mu-mimo-1-pto-gigabit-poe-802-3at-omada-mesh-sdn-he160.html
+- F49. Cyberpuerta, RG6-CCS 305 m, $1,379.00 MXN; envío mostrado $270.00; confirmar IVA al cotizar. https://www.cyberpuerta.mx/Computo-Hardware/Cables/Bobinas/Bobinas-de-Cable-Coaxial/LinkedPRO-Bobina-de-Cable-Coaxial-RG-6-18-AWG-305-Metros-Negro.html
+- F50. Ubiquiti US Store, AF-24 $1,495 USD por terminal. Referencia internacional, sin conversión a MXN. https://store.ui.com/us/en/products/af-24
+
+RG-59 conserva el precio histórico porque la página no expuso una cotización verificable. AF-24 conserva el histórico mexicano sin disponibilidad confirmada; la referencia oficial estadounidense se registra sin convertir a MXN. El IVA de RG-6 no se confirmó en el extracto consultado. Los precios son referencias de materiales, con exclusiones detalladas en cada nota.
