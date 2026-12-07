@@ -108,7 +108,8 @@ def test_entrada_invalida():
 def test_costo_y_capacidad_de_os2_en_nave():
     v = _por_id(motor.evaluar(_entrada(250))["viables"], "fibra_os2")
     assert v["capacidad_mbps"] == 1000
-    assert v["costo_mxn"] == pytest.approx(2 * 815.62 + 250 * 12.70)
+    c = motor.MEDIOS["fibra_os2"]["costo"]  # el precio sale del catálogo, no está fijo en la prueba
+    assert v["costo_mxn"] == pytest.approx(c["equipo_mxn"] + 250 * c["por_metro_mxn"])
     assert _por_id(motor.evaluar(_entrada(250, pcs=250))["descartados"], "fibra_os2")["codigo"] == "velocidad"
 
 
@@ -118,7 +119,7 @@ def test_coaxiales_con_el_kit_presupuestado(distancia, tasa):
     for medio in ("coax_rg59", "coax_rg6"):
         v = _por_id(viables, medio)
         assert v["capacidad_mbps"] == tasa
-        assert v["costo_desglose"]["equipo_mxn"] == 5404.67
+        assert v["costo_desglose"]["equipo_mxn"] == motor.MEDIOS[medio]["costo"]["equipo_mxn"]
 
 
 def test_microondas_compara_un_sentido_y_adapta_el_modo():
@@ -143,3 +144,56 @@ def test_perfil_wifi_se_limita_a_la_distancia_con_evidencia():
     assert wifi["capacidad_mbps"] == 97 * 8
     fuera = _por_id(motor.evaluar(_entrada(11))["descartados"], "wifi6")
     assert "medición" in fuera["motivo"]
+
+
+# ------------------------------------------------------- capacidad_a_distancia
+# Función nueva: la usa la pestaña Laboratorio para graficar capacidad contra distancia.
+@pytest.mark.parametrize("medio,distancia,esperado", [
+    ("utp_cat5e", 100, 1000), ("utp_cat5e", 101, 0),
+    ("utp_cat6", 55, 10000), ("utp_cat6", 56, 1000),
+    ("fibra_om3", 550, 1000), ("fibra_om3", 551, 0),
+    ("coax_rg59", 1000, 55), ("coax_rg59", 1001, 0),
+])
+def test_capacidad_a_distancia_guiados_en_el_borde(medio, distancia, esperado):
+    assert motor.capacidad_a_distancia(medio, distancia) == esperado
+
+
+def test_capacidad_a_distancia_wifi6_sin_medicion_devuelve_none():
+    assert motor.capacidad_a_distancia("wifi6", 10) == 776
+    assert motor.capacidad_a_distancia("wifi6", 11) is None  # falta medición: no es lo mismo que 0
+
+
+def test_capacidad_a_distancia_radioenlace_baja_con_la_distancia():
+    cerca = motor.capacidad_a_distancia("radio_5ghz", 1000)
+    lejos = motor.capacidad_a_distancia("radio_5ghz", 20000)
+    assert cerca == 225 and 0 < lejos < cerca
+
+
+def test_capacidad_a_distancia_microondas_corta_en_13_km():
+    assert motor.capacidad_a_distancia("microondas_24ghz", 13000) > 0
+    assert motor.capacidad_a_distancia("microondas_24ghz", 13001) == 0
+
+
+def test_capacidad_a_distancia_rechaza_un_medio_inexistente():
+    with pytest.raises(KeyError):
+        motor.capacidad_a_distancia("no_existe", 10)
+
+
+# ------------------------------------------------------------------ catálogo
+def test_todos_los_medios_tienen_velocidad_de_propagacion_valida():
+    for m in motor._D["medios"]:
+        c = m["propagacion"]["fraccion_c"]
+        assert 0 < c <= 1, m["id"]
+        assert m["propagacion"]["tipo_dato"], m["id"]
+
+
+def test_velocidad_de_propagacion_de_la_fibra_os2_sale_del_indice_de_grupo():
+    # SMF-28 a 1310 nm: índice de grupo 1.4677 -> v/c = 1/1.4677
+    assert motor.MEDIOS["fibra_os2"]["propagacion"]["fraccion_c"] == pytest.approx(1 / 1.4677, rel=1e-6)
+
+
+def test_los_precios_del_catalogo_son_validos_y_cada_medio_cuesta_algo():
+    for m in motor._D["medios"]:
+        c = m["costo"]
+        assert c["por_metro_mxn"] >= 0 and c["equipo_mxn"] >= 0, m["id"]
+        assert c["por_metro_mxn"] + c["equipo_mxn"] > 0, m["id"]
