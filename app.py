@@ -19,7 +19,6 @@ import laboratorio as laboratorio_ui
 # Actualiza el módulo al recargar la app después de editar el laboratorio.
 importlib.reload(motor)
 importlib.reload(laboratorio_ui)
-from archivo_escenario import leer_escenario
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(BASE, "escenarios.json"), encoding="utf-8") as _f:
@@ -85,18 +84,6 @@ def sincronizar_distancia(origen, destino):
 
 def _cargar():
     aplicar_escenario(ESCENARIOS[st.session_state["preset"]]["entrada"])
-    st.session_state.pop("resultado_archivo", None)
-
-
-def _cargar_archivo():
-    archivo = st.session_state["archivo_escenario"]
-    try:
-        entrada_archivo = leer_escenario(archivo.getvalue())
-    except ValueError as exc:
-        st.session_state["resultado_archivo"] = (False, str(exc))
-        return
-    aplicar_escenario(entrada_archivo)
-    st.session_state["resultado_archivo"] = (True, "Escenario cargado.")
 
 
 if "pcs" not in st.session_state:
@@ -120,6 +107,87 @@ def mxn(x):
     return f"${x:,.2f}"
 
 
+# ------------------------------------------------- mis escenarios (guardados)
+RUTA_MIS_ESCENARIOS = os.path.join(BASE, "mis_escenarios.json")
+
+
+def entrada_actual():
+    """Lee el panel de control y arma el escenario tal como lo usa el motor."""
+    ss = st.session_state
+    e = {
+        "dispositivos": {"pcs": ss["pcs"], "camaras_ip": ss["camaras_ip"],
+                         "videollamadas": ss["videollamadas"], "servidores": ss["servidores"]},
+        "distancia_m": ss["distancia_m"],
+        "condiciones": {"alta_emi": ss["alta_emi"], "se_puede_cablear": not ss["imposible_cablear"],
+                        "linea_de_vista": ss["linea_de_vista"],
+                        "priorizar_presupuesto": ss["priorizar_presupuesto"]},
+    }
+    if ss.get("usar_pesos") and ss["w_costo"] + ss["w_margen"] + ss["w_fiab"] > 0:
+        e["pesos"] = {"costo": ss["w_costo"], "margen": ss["w_margen"], "fiabilidad": ss["w_fiab"]}
+    return e
+
+
+def leer_mis_escenarios():
+    try:
+        with open(RUTA_MIS_ESCENARIOS, encoding="utf-8") as f:
+            datos = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return datos if isinstance(datos, dict) else {}
+
+
+def escribir_mis_escenarios(datos):
+    tmp = RUTA_MIS_ESCENARIOS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(datos, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, RUTA_MIS_ESCENARIOS)
+
+
+@st.dialog("Mis escenarios", width="large")
+def dialogo_mis_escenarios():
+    nombre = st.text_input("Nombre del escenario", key="nombre_escenario",
+                           placeholder="Ej. Oficina sucursal norte", max_chars=60)
+    if st.button("Guardar con este nombre", type="primary", width="stretch"):
+        nombre = nombre.strip()
+        if not nombre:
+            st.error("Escribe un nombre para el escenario.")
+        else:
+            datos = leer_mis_escenarios()
+            existia = nombre in datos
+            datos[nombre] = entrada_actual()
+            escribir_mis_escenarios(datos)
+            st.success(f"Escenario «{nombre}» " + ("actualizado." if existia else "guardado."))
+    st.caption("Se guardan los dispositivos, la distancia, las condiciones y los pesos "
+               "que están ahora en el panel de control.")
+
+    st.divider()
+    st.subheader("Escenarios guardados")
+    datos = leer_mis_escenarios()
+    if not datos:
+        st.caption("Todavía no has guardado ningún escenario.")
+    for i, (nom, e) in enumerate(datos.items()):
+        col_info, col_cargar, col_borrar = st.columns([5, 2, 2], vertical_alignment="center")
+        try:
+            d = e["dispositivos"]
+            resumen = (f"{d['pcs']} PCs · {d['camaras_ip']} cámaras · {d['videollamadas']} videollamadas · "
+                       f"{d['servidores']} servidores · {fmt_dist(e['distancia_m'])}")
+        except (KeyError, TypeError):
+            resumen = "Datos incompletos"
+        col_info.markdown(f"**{nom}**")
+        col_info.caption(resumen)
+        if col_cargar.button("Cargar", key=f"mis_cargar_{i}", width="stretch"):
+            try:
+                aplicar_escenario(e)
+            except (KeyError, TypeError, ValueError):
+                st.error("Este escenario guardado está dañado y no se pudo cargar.")
+            else:
+                st.rerun()
+        if col_borrar.button("Eliminar", key=f"mis_borrar_{i}", width="stretch"):
+            datos.pop(nom, None)
+            escribir_mis_escenarios(datos)
+            st.rerun(scope="fragment")
+
+
 # ------------------------------------------------------------ panel de control
 with st.sidebar:
     st.title("Escenarios")
@@ -128,7 +196,8 @@ with st.sidebar:
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.button("Cargar escenario", on_click=_cargar, width="stretch")
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
-    archivos = st.expander("Guardar o cargar mi escenario")
+    if st.button("Guardar o cargar mi escenario", width="stretch"):
+        dialogo_mis_escenarios()
 
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.subheader("Dispositivos")
@@ -168,32 +237,9 @@ with st.sidebar:
 
 # ------------------------------------------------------------------ evaluación
 ss = st.session_state
-entrada = {
-    "dispositivos": {"pcs": ss["pcs"], "camaras_ip": ss["camaras_ip"],
-                     "videollamadas": ss["videollamadas"], "servidores": ss["servidores"]},
-    "distancia_m": ss["distancia_m"],
-    "condiciones": {"alta_emi": ss["alta_emi"], "se_puede_cablear": not ss["imposible_cablear"],
-                    "linea_de_vista": ss["linea_de_vista"],
-                    "priorizar_presupuesto": ss["priorizar_presupuesto"]},
-}
-if ss.get("usar_pesos"):
-    if ss["w_costo"] + ss["w_margen"] + ss["w_fiab"] == 0:
-        st.sidebar.warning("Los tres pesos están en 0: se usan los pesos por defecto.")
-    else:
-        entrada["pesos"] = {"costo": ss["w_costo"], "margen": ss["w_margen"],
-                            "fiabilidad": ss["w_fiab"]}
-
-with archivos:
-    st.download_button("Guardar escenario (.json)", json.dumps(entrada, indent=2),
-                       file_name="escenario_telecom.json", mime="application/json",
-                       on_click="ignore", width="stretch")
-    archivo = st.file_uploader("Abrir escenario JSON", type=["json"], key="archivo_escenario",
-                               help="Guarda un escenario para obtener una plantilla con los campos admitidos.",
-                               on_change=lambda: st.session_state.pop("resultado_archivo", None))
-    st.button("Aplicar archivo", on_click=_cargar_archivo, disabled=archivo is None, width="stretch")
-    if "resultado_archivo" in ss:
-        correcto, mensaje = ss["resultado_archivo"]
-        (st.success if correcto else st.error)(mensaje)
+entrada = entrada_actual()
+if ss.get("usar_pesos") and ss["w_costo"] + ss["w_margen"] + ss["w_fiab"] == 0:
+    st.sidebar.warning("Los tres pesos están en 0: se usan los pesos por defecto.")
 
 try:
     r = motor.evaluar(entrada)
