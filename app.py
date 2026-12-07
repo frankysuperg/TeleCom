@@ -121,7 +121,7 @@ def mxn(x):
 
 # ------------------------------------------------------------ panel de control
 with st.sidebar:
-    st.title("📡 Panel de control")
+    st.title("Panel de control")
 
     st.subheader("Escenarios de ejemplo")
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
@@ -211,7 +211,7 @@ with laboratorio:
 with recomendador:
     st.caption("Compara cables y enlaces inalámbricos según la distancia, el tráfico esperado y las condiciones del lugar.")
 
-    m1, m2, m3, m4 = st.container(key="resumen").columns([1.15, 1, 1, 1.45])
+    resumen = st.container(key="resumen")
     db = r["desglose_ancho_banda"]
     formula_bw = ayuda(
         f"Tráfico base: **{db['suma_base_mbps']:g} Mbps**, sumando cantidad × consumo de cada dispositivo.",
@@ -219,11 +219,11 @@ with recomendador:
         f"Margen técnico supuesto: **{(db['margen_tecnico'] - 1):.0%}** adicional.",
         f"{db['suma_base_mbps']:g} Mbps × {db['factor_simultaneidad']} × {db['margen_tecnico']} ≈ **{bw:g} Mbps**.",
     )
-    m1.metric("Ancho de banda requerido", fmt_mbps(bw), help=formula_bw)
-    m2.metric("Medios viables", len(viables), help=ayuda(f"**{len(viables)} de {len(motor.MEDIOS)}** cumplen los filtros.", "Se revisan capacidad, alcance y condiciones del sitio."))
-    m3.metric("Medios descartados", len(descartados), help=ayuda(f"**{len(descartados)} de {len(motor.MEDIOS)}** incumplen algún filtro.", "Cada alternativa se cuenta una sola vez."))
+    resumen.metric("Ancho de banda requerido", fmt_mbps(bw), help=formula_bw)
+    resumen.metric("Medios viables", len(viables), help=ayuda(f"**{len(viables)} de {len(motor.MEDIOS)}** cumplen los filtros.", "Se revisan capacidad, alcance y condiciones del sitio."))
+    resumen.metric("Medios descartados", len(descartados), help=ayuda(f"**{len(descartados)} de {len(motor.MEDIOS)}** incumplen algún filtro.", "Cada alternativa se cuenta una sola vez."))
     rec = next((v for v in viables if v["id"] == r["recomendado"]), None)
-    m4.metric("Recomendado", rec["medio"] if rec else "Ninguno",
+    resumen.metric("Recomendado", rec["medio"] if rec else "Ninguno",
               help=ayuda(f"**{rec['puntaje']:.1f}/100** es el mayor puntaje viable." if rec else "**Sin recomendación** para esta configuración.", "Los empates se resuelven por menor costo y luego por identificador."))
     if bw == 0:
         st.info("Agrega al menos un dispositivo para comparar alternativas con una demanda de tráfico.")
@@ -247,6 +247,7 @@ with recomendador:
     # ----------------------------------------------------------------- ranking
     if viables:
         st.header("Ranking de medios viables")
+        st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
         exportacion = pd.DataFrame([
             {"Posición": i + 1, "Medio": v["medio"], "Tipo de medio": TIPOS_DE_MEDIO[v["id"]],
              "Puntaje (0-100)": v["puntaje"], "Costo estimado de materiales (MXN)": v["costo_mxn"],
@@ -261,14 +262,12 @@ with recomendador:
                            exportacion.to_csv(index=False).encode("utf-8-sig"),
                            file_name="ranking_medios.csv", mime="text/csv", key="exportar_ranking",
                            help="Incluye los medios viables en orden, sus costos aproximados en MXN, capacidad, demanda y pesos del escenario actual.")
-        st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
-        medallas = ["🥇", "🥈", "🥉"]
+        tarjetas = st.container(key="tarjetas_ranking")
         for i, v in enumerate(viables):
-            with st.container(key=f"medio_fila_{i}"):
-                c0, c1, c2, c3, c4 = st.columns([3, 1.2, 1.4, 1.4, 1.4])
-                c0.markdown(f"### {medallas[i] if i < 3 else f'#{i + 1}'} {v['medio']}")
+            with tarjetas.container(key=f"medio_fila_{i}"):
+                st.markdown(f"### {i + 1}. {v['medio']}")
                 ficha = motor.MEDIOS[v["id"]]
-                c0.caption(TIPOS_DE_MEDIO[ficha["id"]],
+                st.caption(TIPOS_DE_MEDIO[ficha["id"]],
                            help=EXPLICACIONES[ficha["id"]])
                 costo = ficha["costo"]
                 detalle = v["detalle_enlace"]
@@ -307,10 +306,11 @@ with recomendador:
                 else:
                     ayuda_cap = ayuda(f"Distancia evaluada: **{d:g} m**.",
                                       f"Capacidad estimada por el motor: **{v['capacidad_mbps']:g} Mbps**.")
-                c1.metric("Puntaje", f"{v['puntaje']:.1f}", help=ayuda_puntaje)
-                c2.metric("Materiales (MXN)", mxn(v["costo_mxn"]), help=ayuda_costo)
-                c3.metric("Capacidad", fmt_mbps(v["capacidad_mbps"]), help=ayuda_cap)
-                c4.metric("Margen AB", fmt_mbps(v["margen_mbps"]),
+                cifras = st.container(key=f"cifras_medio_{i}")
+                cifras.metric("Puntaje", f"{v['puntaje']:.1f}", help=ayuda_puntaje)
+                cifras.metric("Materiales (MXN)", mxn(v["costo_mxn"]), help=ayuda_costo)
+                cifras.metric("Capacidad", fmt_mbps(v["capacidad_mbps"]), help=ayuda_cap)
+                cifras.metric("Margen AB", fmt_mbps(v["margen_mbps"]),
                           help=ayuda(f"Capacidad: **{v['capacidad_mbps']:g} Mbps**.", f"Demanda: **{bw:g} Mbps**.", f"Capacidad − demanda ≈ **{v['margen_mbps']:g} Mbps** disponibles."))
                 with st.expander("Cómo funciona y por qué es viable · costos y puntaje"):
                     st.markdown(EXPLICACIONES[ficha["id"]])
@@ -329,7 +329,7 @@ with recomendador:
                                         f"a esta opción y **{segundo['aportes'][clave]:.2f}** a la segunda.")
                         elif v["puntaje"] == segundo["puntaje"]:
                             st.caption("Ambos medios tienen el mismo puntaje. Aparece primero el de menor costo. Si también cuestan lo mismo, se ordenan por su clave en el catálogo.")
-                    a, b = st.columns(2)
+                    a = st.container()
                     cd = v["costo_desglose"]
                     a.markdown("**Costo aproximado (MXN)**")
                     a.markdown(f"- Equipo presupuestado: {mxn(cd['equipo_mxn'])}\n"
@@ -356,6 +356,7 @@ with recomendador:
                         if det.get("mcs"):
                             a.markdown(f"**Modulación elegida:** {det['mcs']} · "
                                        f"Prx {det['prx_dbm']} dBm")
+                    b = st.container()
                     b.markdown("**Subpuntajes (0-100)**")
                     for k, nombre in (("costo", "Costo"), ("margen", "Margen de ancho de banda"),
                                       ("fiabilidad", "Resistencia a EMI")):
@@ -367,6 +368,7 @@ with recomendador:
 
         # ------------------------------------------------------------- gráficas
         st.header("Gráficas")
+        st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
         g1, g2 = st.columns(2)
 
         with g1.container(key="grafica_costo"):
@@ -440,6 +442,7 @@ with recomendador:
 
     # -------------------------------------------------------------- descartados
     st.header("Medios descartados")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     with st.expander(f"Ver por qué se descartaron {len(descartados)} medios", expanded=not viables):
         if not descartados:
             st.success("Ningún medio fue descartado.")
