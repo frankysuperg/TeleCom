@@ -191,27 +191,28 @@ def dialogo_mis_escenarios():
 # ------------------------------------------------------------ panel de control
 with st.sidebar:
     st.title("Escenarios")
-    st.selectbox("", list(ESCENARIOS), key="preset",
+    st.markdown("<div style='height: 2.5rem'></div>", unsafe_allow_html=True)
+    st.selectbox("Escenario", list(ESCENARIOS), key="preset", label_visibility="collapsed",
                  format_func=lambda k: ESCENARIOS[k]["descripcion"])
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.button("Cargar escenario", on_click=_cargar, width="stretch")
-    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     if st.button("Guardar o cargar mi escenario", width="stretch"):
         dialogo_mis_escenarios()
 
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.subheader("Dispositivos")
-    st.markdown("<div style='height: 1.8rem'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 2.5rem'></div>", unsafe_allow_html=True)
     izq, der = st.columns(2)
     izq.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['pc']['valor']} Mbps**."))
-    der.number_input("Cámaras IP (perfil 1080p)", 0, 5000, step=1, key="camaras_ip",
+    der.number_input("Cámaras IP (1080p)", 0, 5000, step=1, key="camaras_ip",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['camara_ip']['valor']} Mbps**."))
-    izq.number_input("Videollamadas previstas", 0, 5000, step=1, key="videollamadas",
+    izq.number_input("Videollamadas", 0, 5000, step=1, key="videollamadas",
                     help=ayuda(f"Por llamada: **{PARAMS['videollamada']['valor']} Mbps**.", "Referencia: Zoom a **1080p**."))
     der.number_input("Servidores", 0, 5000, step=1, key="servidores",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['servidor']['valor']} Mbps**."))
 
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.subheader("Enlace")
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.session_state.setdefault("distancia_exacta", st.session_state["distancia_m"])
@@ -220,6 +221,7 @@ with st.sidebar:
     st.number_input("Distancia exacta (m)", 10, 20000, step=1, key="distancia_exacta",
                     on_change=sincronizar_distancia, args=("distancia_exacta", "distancia_m"))
 
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.subheader("Condiciones")
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.checkbox("Alta interferencia electromagnética (EMI)", key="alta_emi")
@@ -504,7 +506,6 @@ with recomendador:
 
     # -------------------------------------------------------------- descartados
     st.header("Medios descartados")
-    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     with st.expander(f"Ver por qué se descartaron {len(descartados)} medios", expanded=not viables):
         if not descartados:
             st.success("Ningún medio fue descartado.")
