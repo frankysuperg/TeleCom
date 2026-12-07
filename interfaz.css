@@ -20,7 +20,17 @@
 .stApp h3 { font-size: 1.03rem; }
 
 [data-testid="stSidebar"] { border-right: 1px solid var(--line); }
-[data-testid="stSidebarUserContent"] { padding: .5rem 1.15rem 1rem; }
+[data-testid="stSidebarHeader"] {
+    box-sizing: border-box;
+    height: 3rem;
+    min-height: 3rem;
+    padding-block: 0;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding: 0 1.15rem 1rem;
+    margin-top: -1rem;
+}
+[data-testid="stSidebar"] .st-key-alta_emi { margin-top: .35rem; }
 [data-testid="stSidebar"] h1 { font-size: 1.36rem; }
 [data-testid="stSidebar"] h3 { padding-top: .55rem; }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .3rem; }
@@ -41,6 +51,10 @@
 .st-key-resumen [data-testid="stColumn"]:first-child [data-testid="stMetric"] {
     background: var(--lime);
     border-color: var(--lime);
+}
+.st-key-medio_fila_0 {
+    background: linear-gradient(110deg, var(--lime), #eff9a5 55%, #f8fbdc);
+    border-color: #d4e65c;
 }
 .st-key-resumen [data-testid="stMetric"] { height: 100%; min-height: 5rem; }
 [data-testid="stMetricLabel"] p { font-size: .78rem; }

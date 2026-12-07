@@ -236,7 +236,7 @@
       "costo": {
         "por_metro_mxn": 3.05,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO EP-CAT-5E-R2, bobina $929/305 m. Rango visto: $2.82–5.67/m. Excluye switch y conectores (común a cobre). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
+        "nota": "Un rollo de 305 m cuesta $929 MXN. Al dividir el precio entre los metros del rollo, cada metro sale en aproximadamente $3.05 MXN. El cálculo cobra solo la longitud que elegiste. Supone que ya cuentas con puertos de red compatibles; los conectores y el equipo que conecta varios dispositivos (switch) se compran aparte."
       },
       "fuentes_velocidad": [
         "F08",
@@ -277,7 +277,7 @@
       "costo": {
         "por_metro_mxn": 5.14,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO PRO-CAT-6, $1,569/305 m. Otras líneas: $10.7/m (Cat6+). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
+        "nota": "El rollo de 305 m cuesta $1,569 MXN. El simulador usa $5.14 MXN por cada metro de tu enlace. Para alcanzar la velocidad indicada, los equipos de ambos extremos deben tener puertos compatibles. Los conectores y los equipos se presupuestan aparte."
       },
       "fuentes_velocidad": [
         "F09"
@@ -313,7 +313,7 @@
       "costo": {
         "por_metro_mxn": 17.76,
         "equipo_mxn": 0,
-        "nota": "LinkedPRO PRO-CAT-6A U/UTP, $5,416.43/305 m c/IVA. Variantes blindadas F/UTP reducen EMI (no cotizadas). Se presuponen puertos Ethernet existentes compatibles con la tasa indicada; solo se presupuesta cable."
+        "nota": "El rollo de 305 m cuesta $5,416.43 MXN con IVA. El cálculo usa $17.76 MXN por metro de cable sin blindaje metálico. Los conectores y los puertos de red capaces de alcanzar la velocidad indicada se presupuestan aparte."
       },
       "fuentes_velocidad": [
         "F09"
@@ -361,7 +361,7 @@
       "costo": {
         "por_metro_mxn": 9.31,
         "equipo_mxn": 5404.67,
-        "nota": "Kit LRP-101C-KIT completo a 5404.67 MXN. Cable a 9.31 MXN/m. Supone alimentación PoE compatible existente. Excluye fuente adicional, conectores e instalación."
+        "nota": "El precio incluye un par de adaptadores para llevar datos de red por el cable coaxial ($5,404.67 MXN por ambos). Se suman $9.31 MXN por metro de cable. Se supone que ya puedes alimentar el adaptador a través del cable de red. Si necesitas una fuente de alimentación, cotízala junto con los conectores y la instalación."
       },
       "fuentes_velocidad": [
         "F32"
@@ -413,7 +413,7 @@
       "costo": {
         "por_metro_mxn": 3.44,
         "equipo_mxn": 5404.67,
-        "nota": "Kit LRP-101C-KIT completo a 5404.67 MXN. Cable a 3.44 MXN/m. Supone alimentación PoE compatible existente. Excluye fuente adicional, conectores e instalación."
+        "nota": "Para usar este cable se necesita un adaptador en cada extremo. El conjunto cuesta $5,404.67 MXN y cada metro de cable añade $3.44 MXN. Se supone que ya puedes alimentar el adaptador a través del cable de red. La fuente adicional, los conectores y la instalación se cotizan aparte."
       },
       "fuentes_velocidad": [
         "F32"
@@ -453,7 +453,7 @@
       "costo": {
         "por_metro_mxn": 26.08,
         "equipo_mxn": 1818,
-        "nota": "Dos TP-Link MC200CM a 909 MXN por unidad y cable interior LinkedPRO LP-IC-OM3-R-06 a 26.08 MXN/m, IVA incluido. Excluye terminaciones SC, latiguillos y mano de obra."
+        "nota": "Cada extremo necesita un equipo que convierte la señal eléctrica en luz y viceversa. Cada uno cuesta $909 MXN. A eso se suman $26.08 MXN por metro de fibra para interiores, con IVA incluido. Faltan los conectores de fibra, los cables cortos que unen los equipos y la mano de obra."
       },
       "fuentes_velocidad": [
         "F10",
@@ -492,7 +492,7 @@
       "costo": {
         "por_metro_mxn": 12.7,
         "equipo_mxn": 1631.24,
-        "nota": "Dos MC210CS a 815.62 MXN por unidad. Cable a 12.70 MXN/m. Excluye terminaciones SC, latiguillos y mano de obra."
+        "nota": "Se incluyen dos equipos que convierten la señal eléctrica en luz y viceversa, uno en cada extremo. Cada uno cuesta $815.62 MXN. El cable añade $12.70 MXN por metro. Los conectores, los cables cortos de conexión y la mano de obra se cotizan aparte."
       },
       "fuentes_velocidad": [
         "F31"
@@ -527,7 +527,7 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 2885.64,
-        "nota": "Un AP EAP650 con IVA; envío e instalación adicionales."
+        "nota": "El precio cubre un punto de acceso Wi-Fi: el equipo que permite conectar dispositivos de forma inalámbrica. Incluye IVA. El envío y la instalación se pagan aparte."
       },
       "fuentes_velocidad": [
         "F21",
@@ -625,7 +625,7 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 4240.94,
-        "nota": "2 × LiteBeam 5AC Gen2 a MXN 2,120.47 c/IVA (Newegg MX, envío desde Canadá aparte). Incluye adaptador PoE solo en empaque individual. El costo de instalación depende del sitio."
+        "nota": "Se necesita un radio en cada extremo. Cada radio cuesta $2,120.47 MXN con IVA. El precio de referencia deja fuera el envío desde Canadá. La presentación individual incluye el adaptador que suministra corriente por el cable de red. El montaje y la alineación de las antenas se cotizan en el sitio."
       },
       "fuentes_velocidad": [
         "F37",
@@ -672,7 +672,7 @@
       "costo": {
         "por_metro_mxn": 0,
         "equipo_mxn": 83397.5,
-        "nota": "Dos AF-24 a 41698.75 MXN por unidad con IVA. Precio publicado sin existencias; excluye mástiles, obra y alineación."
+        "nota": "Cada extremo necesita un radio de $41,698.75 MXN con IVA. La tienda mostraba ese precio cuando el equipo estaba agotado. Confirma precio y disponibilidad antes de comprar. Los postes, la obra y el ajuste de la dirección de las antenas se cotizan aparte."
       },
       "fuentes_velocidad": [
         "F34",

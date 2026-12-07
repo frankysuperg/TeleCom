@@ -13,10 +13,26 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import motor
+from archivo_escenario import leer_escenario
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(BASE, "escenarios.json"), encoding="utf-8") as _f:
     ESCENARIOS = json.load(_f)
+with open(os.path.join(BASE, "explicaciones.json"), encoding="utf-8") as _f:
+    EXPLICACIONES = json.load(_f)
+
+TIPOS_DE_MEDIO = {
+    "utp_cat5e": "Par trenzado",
+    "utp_cat6": "Par trenzado",
+    "utp_cat6a": "Par trenzado",
+    "coax_rg59": "Cable coaxial",
+    "coax_rg6": "Cable coaxial",
+    "fibra_om3": "Fibra óptica",
+    "fibra_os2": "Fibra óptica",
+    "wifi6": "Radio de red local (Wi-Fi)",
+    "radio_5ghz": "Radioenlace punto a punto",
+    "microondas_24ghz": "Microondas terrestres",
+}
 
 PARAMS = motor._D["parametros_dispositivos_mbps"]
 META = motor._D["meta"]
@@ -40,29 +56,44 @@ def mostrar_grafica(figura, altura):
 
 
 # ------------------------------------------------------------------ estado
-def aplicar_escenario(nombre):
-    """Copia un escenario de escenarios.json a los widgets del panel."""
-    e = ESCENARIOS[nombre]["entrada"]
+def aplicar_escenario(e):
+    """Restaura las entradas y la ponderación en una sola actualización."""
     d, c = e["dispositivos"], e["condiciones"]
+    pesos = e.get("pesos", {})
     st.session_state.update(
         pcs=d["pcs"], camaras_ip=d["camaras_ip"], videollamadas=d["videollamadas"],
         servidores=d["servidores"], distancia_m=int(e["distancia_m"]),
+        distancia_exacta=int(e["distancia_m"]),
         alta_emi=c["alta_emi"], imposible_cablear=not c["se_puede_cablear"],
         linea_de_vista=c["linea_de_vista"], priorizar_presupuesto=c["priorizar_presupuesto"],
+        usar_pesos=bool(pesos), w_costo=pesos.get("costo", 30),
+        w_margen=pesos.get("margen", 30), w_fiab=pesos.get("fiabilidad", 40),
     )
+    st.session_state.pop("medio_curva", None)
+
+
+def sincronizar_distancia(origen, destino):
+    st.session_state[destino] = st.session_state[origen]
 
 
 def _cargar():
-    st.session_state.update(usar_pesos=False, w_costo=30, w_margen=30, w_fiab=40)
-    st.session_state.pop("medio_curva", None)
-    aplicar_escenario(st.session_state["preset"])
+    aplicar_escenario(ESCENARIOS[st.session_state["preset"]]["entrada"])
+    st.session_state.pop("resultado_archivo", None)
+
+
+def _cargar_archivo():
+    archivo = st.session_state["archivo_escenario"]
+    try:
+        entrada_archivo = leer_escenario(archivo.getvalue())
+    except ValueError as exc:
+        st.session_state["resultado_archivo"] = (False, str(exc))
+        return
+    aplicar_escenario(entrada_archivo)
+    st.session_state["resultado_archivo"] = (True, "Escenario cargado.")
 
 
 if "pcs" not in st.session_state:
-    aplicar_escenario(next(iter(ESCENARIOS)))
-st.session_state.setdefault("w_costo", 30)
-st.session_state.setdefault("w_margen", 30)
-st.session_state.setdefault("w_fiab", 40)
+    aplicar_escenario(next(iter(ESCENARIOS.values()))["entrada"])
 
 
 def fmt_dist(m):
@@ -87,11 +118,14 @@ with st.sidebar:
     st.title("📡 Panel de control")
 
     st.subheader("Escenarios de ejemplo")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.selectbox("Escenario", list(ESCENARIOS), key="preset",
                  format_func=lambda k: ESCENARIOS[k]["descripcion"])
     st.button("Cargar escenario", on_click=_cargar, width="stretch")
+    archivos = st.expander("Guardar o cargar mi escenario")
 
     st.subheader("Dispositivos")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     izq, der = st.columns(2)
     izq.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['pc']['valor']} Mbps**."))
@@ -103,9 +137,11 @@ with st.sidebar:
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['servidor']['valor']} Mbps**."))
 
     st.subheader("Enlace")
-    st.slider("Distancia del enlace", 10, 20000, step=10, key="distancia_m",
-              format="%d m")
-    st.caption(f"= {fmt_dist(st.session_state['distancia_m'])}")
+    st.session_state.setdefault("distancia_exacta", st.session_state["distancia_m"])
+    st.slider("Distancia del enlace", 10, 20000, step=1, key="distancia_m",
+              format="%d m", on_change=sincronizar_distancia, args=("distancia_m", "distancia_exacta"))
+    st.number_input("Distancia exacta (m)", 10, 20000, step=1, key="distancia_exacta",
+                    on_change=sincronizar_distancia, args=("distancia_exacta", "distancia_m"))
 
     st.subheader("Condiciones")
     st.checkbox("Alta interferencia electromagnética (EMI)", key="alta_emi")
@@ -118,8 +154,8 @@ with st.sidebar:
         st.slider("Costo", 0, 100, key="w_costo", disabled=not usar_pesos)
         st.slider("Margen de ancho de banda", 0, 100, key="w_margen", disabled=not usar_pesos)
         st.slider("Resistencia a EMI", 0, 100, key="w_fiab", disabled=not usar_pesos)
-        st.caption("Se normalizan solos para sumar 100 %. Si no los ajustas, el motor "
-                   "usa los pesos por defecto (o los de 'priorizar presupuesto').")
+        st.caption("Los tres valores se convierten en porcentajes. Por ejemplo, si son iguales, cada criterio cuenta un tercio. "
+                   "Con el ajuste manual apagado se usan los pesos del escenario.")
 
 # ------------------------------------------------------------------ evaluación
 ss = st.session_state
@@ -138,6 +174,18 @@ if ss.get("usar_pesos"):
         entrada["pesos"] = {"costo": ss["w_costo"], "margen": ss["w_margen"],
                             "fiabilidad": ss["w_fiab"]}
 
+with archivos:
+    st.download_button("Guardar escenario (.json)", json.dumps(entrada, indent=2),
+                       file_name="escenario_telecom.json", mime="application/json",
+                       on_click="ignore", width="stretch")
+    archivo = st.file_uploader("Abrir escenario JSON", type=["json"], key="archivo_escenario",
+                               help="Guarda un escenario para obtener una plantilla con los campos admitidos.",
+                               on_change=lambda: st.session_state.pop("resultado_archivo", None))
+    st.button("Aplicar archivo", on_click=_cargar_archivo, disabled=archivo is None, width="stretch")
+    if "resultado_archivo" in ss:
+        correcto, mensaje = ss["resultado_archivo"]
+        (st.success if correcto else st.error)(mensaje)
+
 try:
     r = motor.evaluar(entrada)
 except ValueError as err:
@@ -150,7 +198,7 @@ d = entrada["distancia_m"]
 
 # ------------------------------------------------------------------- dashboard
 st.title("Simulador y recomendador de enlaces de telecomunicaciones")
-st.caption("Unidad 2 · 2.1 Medios guiados y 2.2 Medios no guiados · motor de reglas, sin IA")
+st.caption("Compara cables y enlaces inalámbricos según la distancia, el tráfico esperado y las condiciones del lugar.")
 
 m1, m2, m3, m4 = st.container(key="resumen").columns([1.15, 1, 1, 1.45])
 db = r["desglose_ancho_banda"]
@@ -188,13 +236,15 @@ if not viables:
 # ----------------------------------------------------------------- ranking
 if viables:
     st.header("Ranking de medios viables")
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     medallas = ["🥇", "🥈", "🥉"]
     for i, v in enumerate(viables):
         with st.container(key=f"medio_fila_{i}"):
             c0, c1, c2, c3, c4 = st.columns([3, 1.2, 1.4, 1.4, 1.4])
             c0.markdown(f"### {medallas[i] if i < 3 else f'#{i + 1}'} {v['medio']}")
-            c0.caption(f"Tema {v['tema']} · {'Guiado' if v['tipo'] == 'guiado' else 'No guiado'}")
             ficha = motor.MEDIOS[v["id"]]
+            c0.caption(TIPOS_DE_MEDIO[ficha["id"]],
+                       help=EXPLICACIONES[ficha["id"]])
             costo = ficha["costo"]
             detalle = v["detalle_enlace"]
             pesos = r["pesos_usados"]
@@ -235,9 +285,25 @@ if viables:
             c1.metric("Puntaje", f"{v['puntaje']:.1f}", help=ayuda_puntaje)
             c2.metric("Materiales (MXN)", mxn(v["costo_mxn"]), help=ayuda_costo)
             c3.metric("Capacidad", fmt_mbps(v["capacidad_mbps"]), help=ayuda_cap)
-            c4.metric("Margen BW", fmt_mbps(v["margen_mbps"]),
+            c4.metric("Margen AB", fmt_mbps(v["margen_mbps"]),
                       help=ayuda(f"Capacidad: **{v['capacidad_mbps']:g} Mbps**.", f"Demanda: **{bw:g} Mbps**.", f"Capacidad − demanda ≈ **{v['margen_mbps']:g} Mbps** disponibles."))
-            with st.expander("Detalle del costo, enlace y puntaje"):
+            with st.expander("Cómo funciona y por qué es viable · costos y puntaje"):
+                st.markdown(EXPLICACIONES[ficha["id"]])
+                st.markdown(f"**En este escenario**, a **{fmt_dist(d)}** ofrece "
+                            f"**{fmt_mbps(v['capacidad_mbps'])}** frente a una demanda de **{fmt_mbps(bw)}**. "
+                            f"Quedan **{fmt_mbps(v['margen_mbps'])}** disponibles.")
+                if i == 0 and len(viables) > 1:
+                    segundo = viables[1]
+                    ventajas = [k for k in pesos if v["aportes"][k] > segundo["aportes"][k]]
+                    if ventajas and v["puntaje"] > segundo["puntaje"]:
+                        clave = max(ventajas, key=lambda k: v["aportes"][k] - segundo["aportes"][k])
+                        etiqueta = {"costo": "costo de los materiales", "margen": "margen de capacidad",
+                                    "fiabilidad": "resistencia a interferencias"}[clave]
+                        st.markdown(f"Frente a **{segundo['medio']}**, la mayor ventaja en el puntaje viene del "
+                                    f"criterio **{etiqueta}**. Ese criterio aporta **{v['aportes'][clave]:.2f} puntos** "
+                                    f"a esta opción y **{segundo['aportes'][clave]:.2f}** a la segunda.")
+                    elif v["puntaje"] == segundo["puntaje"]:
+                        st.caption("Ambos medios tienen el mismo puntaje. Aparece primero el de menor costo. Si también cuestan lo mismo, se ordenan por su clave en el catálogo.")
                 a, b = st.columns(2)
                 cd = v["costo_desglose"]
                 a.markdown("**Costo aproximado (MXN)**")
@@ -246,7 +312,7 @@ if viables:
                            f"- **Total: {mxn(v['costo_mxn'])}**")
                 fuentes = motor._D["fuentes"]
                 ids = dict.fromkeys(ficha["fuentes_costo"] + ficha["fuentes_velocidad"] + ficha["atenuacion"]["fuentes"])
-                a.caption(costo["nota"])
+                a.caption(costo["nota"].replace("$", r"\$"))
                 instalacion = a.number_input(
                     "Cotización adicional de instalación (MXN)", min_value=0.0, value=None,
                     key=f"instalacion_{v['id']}_{d}", placeholder="Sin cotización",
@@ -285,17 +351,21 @@ if viables:
                             "Tipo": "Guiado" if v["tipo"] == "guiado" else "No guiado"}
                            for v in viables])
         log_y = st.toggle("Escala logarítmica en capacidad", value=True, key="log_y")
-        fig = px.scatter(df, x="Costo (MXN)", y="Capacidad (Mbps)", color="Tipo", text="Medio",
+        fig = px.scatter(df, x="Costo (MXN)", y="Capacidad (Mbps)", color="Tipo", custom_data=["Medio", "Puntaje"],
                          size="Puntaje", size_max=28, log_y=log_y,
                          color_discrete_map={"Guiado": "#648edb", "No guiado": "#9ab713"},
-                         hover_data={"Puntaje": ":.1f"})
-        fig.update_traces(textposition="top center", hovertemplate=(
-            "<b>%{text}</b><br>• Materiales: <b>%{x:,.2f} MXN</b>"
-            "<br>• Capacidad: <b>%{y:g} Mbps</b><br>• Puntaje: <b>%{customdata[0]:.1f}/100</b><extra></extra>"))
+                         )
+        fig.update_traces(hovertemplate=(
+            "<b>%{customdata[0]}</b><br>• Materiales: <b>%{x:,.2f} MXN</b>"
+            "<br>• Capacidad: <b>%{y:g} Mbps</b><br>• Puntaje: <b>%{customdata[1]:.1f}/100</b><extra></extra>"))
         fig.add_hline(y=bw, line_dash="dash", line_color="red",
                       annotation_text=f"Requerido: {bw} Mbps", annotation_position="bottom right")
         fig.update_layout(margin=dict(t=10, b=10), legend_title_text="")
         mostrar_grafica(fig, 310)
+        st.caption("Cada punto representa un medio. Más a la derecha cuesta más. Más arriba puede transportar más datos por segundo. Pasa el cursor por un punto para ver su nombre.")
+        with st.expander("Ver nombres y valores de todos los puntos"):
+            st.dataframe(df[["Medio", "Tipo", "Costo (MXN)", "Capacidad (Mbps)", "Puntaje"]],
+                         hide_index=True, width="stretch")
 
     with g2.container(key="grafica_curva"):
         st.subheader("Curva de atenuación", help=ayuda("Cable: **dB/km × km** a la frecuencia indicada.", "Radio: **32.44 + 20 log₁₀(km) + 20 log₁₀(MHz)**.", "En interiores la curva representa espacio libre."))
@@ -323,7 +393,10 @@ if viables:
             formula = ayuda(f"Distancia: **{km:g} km** a **{medio_curva['frecuencia_mhz']:g} MHz**.",
                             f"32.44 + 20 log₁₀({km:g}) + 20 log₁₀({medio_curva['frecuencia_mhz']:g}) ≈ **{perdida:g} dB**.",
                             "El cálculo supone espacio libre y excluye obstáculos y lluvia.")
-        st.caption(curva["etiqueta"], help=formula)
+        texto_perdida = ("El cable debilita la señal a medida que aumenta su longitud."
+                         if curva["tipo"] == "atenuacion_cable" else
+                         "La señal de radio llega más débil cuanto más se separan las antenas. Esta curva supone un trayecto sin obstáculos.")
+        st.caption(f"{texto_perdida} A {fmt_dist(d)}, la pérdida estimada es de {perdida:.2f} dB.", help=ayuda(curva["etiqueta"]) + "\n" + formula)
 
     with st.container(key="grafica_puntaje"):
         st.subheader("¿Por qué ganó este medio?")
@@ -346,10 +419,14 @@ with st.expander(f"Ver por qué se descartaron {len(descartados)} medios", expan
     if not descartados:
         st.success("Ningún medio fue descartado.")
     for x in descartados:
-        st.markdown(f"**{x['medio']}** (tema {x['tema']}) — ❌ {x['motivo']}")
+        ficha = motor.MEDIOS[x["id"]]
+        tipo = "Guiado" if ficha["tipo"] == "guiado" else "No guiado"
+        st.markdown(f"**{x['medio']}** ({tipo}) — ❌ {x['motivo']}")
+        st.caption("Cómo funciona", help=EXPLICACIONES[ficha["id"]])
         if len(x["motivos"]) > 1:
             st.caption("Otros motivos: " + "; ".join(x["motivos"][1:]))
 
 st.divider()
-st.caption(f"Precios en {META['moneda']} · catálogo base {META['fecha_consulta']}, actualizado {META.get('fecha_actualizacion', META['fecha_consulta'])} · "
-           f"{META['aviso']} Fuentes y datos por verificar en FUENTES.md.")
+st.caption(f"Los precios están en pesos mexicanos. El catálogo se creó el {META['fecha_consulta']} "
+           f"y su última actualización fue el {META.get('fecha_actualizacion', META['fecha_consulta'])}. "
+           "Confirma el precio con la tienda antes de comprar. Puedes consultar las fuentes en el detalle de cada medio.")
