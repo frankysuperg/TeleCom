@@ -199,14 +199,14 @@ with st.sidebar:
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
     st.subheader("Dispositivos")
     st.markdown("<div style='height: 2.5rem'></div>", unsafe_allow_html=True)
-    izq, der = st.columns(2)
-    izq.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
+    dispositivos = st.container(key="contadores_dispositivos")
+    dispositivos.number_input("PCs de oficina", 0, 5000, step=1, key="pcs",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['pc']['valor']} Mbps**."))
-    der.number_input("Cámaras IP (1080p)", 0, 5000, step=1, key="camaras_ip",
+    dispositivos.number_input("Cámaras IP (1080p)", 0, 5000, step=1, key="camaras_ip",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['camara_ip']['valor']} Mbps**."))
-    izq.number_input("Videollamadas", 0, 5000, step=1, key="videollamadas",
+    dispositivos.number_input("Videollamadas", 0, 5000, step=1, key="videollamadas",
                     help=ayuda(f"Por llamada: **{PARAMS['videollamada']['valor']} Mbps**.", "Referencia: Zoom a **1080p**."))
-    der.number_input("Servidores", 0, 5000, step=1, key="servidores",
+    dispositivos.number_input("Servidores", 0, 5000, step=1, key="servidores",
                     help=ayuda(f"Consumo supuesto por unidad: **{PARAMS['servidor']['valor']} Mbps**."))
 
     st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
@@ -250,10 +250,48 @@ viables, descartados = r["viables"], r["descartados"]
 bw = r["ancho_banda_requerido_mbps"]
 d = entrada["distancia_m"]
 
+def motivos_recomendacion(medio, condiciones, distancia, demanda):
+    ficha = motor.MEDIOS[medio["id"]]
+    motivos = [f"A **{fmt_dist(distancia)}**, {medio['medio']} ofrece **{fmt_mbps(medio['capacidad_mbps'])}** "
+               f"para una demanda de **{fmt_mbps(demanda)}**. Quedan **{fmt_mbps(medio['margen_mbps'])}** disponibles."]
+    tipo = TIPOS_DE_MEDIO[medio["id"]]
+    if tipo == "Par trenzado":
+        motivos.append("Los pares de cobre trenzados permiten conectar puertos Ethernet. El trenzado ayuda "
+                       "a que el ruido externo afecte de forma parecida a ambos hilos. El receptor compara sus "
+                       "voltajes y así reduce ese ruido. Esto resulta adecuado para este tramo sin alta interferencia declarada.")
+    elif tipo == "Cable coaxial":
+        motivos.append("El conductor central lleva la señal y una malla metálica ayuda a protegerla de interferencias. "
+                       "Los extensores de ambos extremos permiten usar el coaxial para este enlace Ethernet.")
+    elif medio["id"] == "fibra_os2":
+        motivos.append("La fibra monomodo guía los pulsos de luz en un solo modo. Esto evita que se ensanchen "
+                       "por viajar en varios modos y permite distinguir los bits a grandes distancias.")
+    elif medio["id"] == "fibra_om3":
+        motivos.append("La fibra multimodo transporta los datos como pulsos de luz. Dentro del alcance de los "
+                       "convertidores, el receptor puede distinguir esos pulsos aunque la luz viaje por varios modos.")
+    elif medio["id"] == "wifi6":
+        motivos.append("Wi-Fi conecta por radio a los equipos cercanos al punto de acceso. La capacidad disponible "
+                       "a esta distancia se comparte entre los usuarios.")
+    else:
+        motivos.append("Las antenas direccionales concentran la señal hacia el otro extremo, lo que permite "
+                       "comunicar los dos sitios por radio a esta distancia.")
+    if ficha["tipo"] == "guiado":
+        motivos.append(f"El sitio permite tender cable y el recorrido está dentro del alcance de "
+                       f"**{fmt_dist(ficha['distancia_max_m'])}** de esta configuración.")
+        if condiciones["alta_emi"] and ficha["vulnerabilidad_emi"] == "nula":
+            motivos.append("La fibra lleva los datos mediante luz. Los campos electromagnéticos del sitio "
+                           "no inducen ruido eléctrico en la señal óptica.")
+    else:
+        if not condiciones["se_puede_cablear"]:
+            motivos.append("La señal viaja por el aire, de modo que conecta los extremos aunque el terreno impida tender cable.")
+        if medio["id"] != "wifi6" and condiciones["linea_de_vista"]:
+            motivos.append("La línea de vista despejada permite orientar las antenas directamente una hacia la otra.")
+    return motivos
+
+
 # ------------------------------------------------------------------- dashboard
 st.title("Simulador y recomendador de enlaces de telecomunicaciones")
 with st.container():
-    st.caption("Compara cables y enlaces inalámbricos según la distancia, el tráfico esperado y las condiciones del lugar.")
+    st.container(key="intro_simulador").markdown("Compara cables y enlaces inalámbricos según la distancia, el tráfico esperado y las condiciones del lugar.")
 
     resumen = st.container(key="resumen")
     db = r["desglose_ancho_banda"]
@@ -267,22 +305,13 @@ with st.container():
     resumen.metric("Medios viables", len(viables), help=ayuda(f"**{len(viables)} de {len(motor.MEDIOS)}** cumplen los filtros.", "Se revisan capacidad, alcance y condiciones del sitio."))
     resumen.metric("Medios descartados", len(descartados), help=ayuda(f"**{len(descartados)} de {len(motor.MEDIOS)}** incumplen algún filtro.", "Cada alternativa se cuenta una sola vez."))
     rec = next((v for v in viables if v["id"] == r["recomendado"]), None)
-    resumen.metric("Recomendado", rec["medio"] if rec else "Ninguno",
-              help=ayuda(f"**{rec['puntaje']:.1f}/100** es el mayor puntaje viable." if rec else "**Sin recomendación** para esta configuración.", "Los empates se resuelven por menor costo y luego por identificador."))
+    motivos = motivos_recomendacion(rec, entrada["condiciones"], d, bw) if rec else []
+    with resumen.container(key="medio_recomendado"):
+        st.markdown("Recomendado", help=ayuda(*motivos) if rec else "Consulta los motivos de descarte para este escenario.")
+        st.markdown(f"**{rec['medio'] if rec else 'Ninguno'}**")
     if bw == 0:
         st.info("Agrega al menos un dispositivo para comparar alternativas con una demanda de tráfico.")
         st.stop()
-
-    with st.expander("¿Cómo se calculó el ancho de banda?"):
-        nombres = {"pcs": "PCs", "camaras_ip": "Cámaras IP",
-                   "videollamadas": "Videollamadas", "servidores": "Servidores"}
-        tabla = pd.DataFrame(
-            [{"Dispositivo": nombres[k], "Cantidad": entrada["dispositivos"][k], "Tráfico (Mbps)": v}
-             for k, v in db["por_dispositivo_mbps"].items()])
-        st.dataframe(tabla, hide_index=True, width="stretch")
-        st.markdown(
-            f"Suma base **{db['suma_base_mbps']} Mbps** × simultaneidad **{db['factor_simultaneidad']}** "
-            f"× margen técnico **{db['margen_tecnico']}** = **{bw} Mbps**")
 
     if not viables:
         st.error("Ningún medio cumple los requisitos de este escenario. "
@@ -312,21 +341,12 @@ with st.container():
             costo = ficha["costo"]
             pesos = r["pesos_usados"]
             st.markdown(EXPLICACIONES[ficha["id"]])
-            st.markdown(f"**En este escenario**, a **{fmt_dist(d)}** ofrece "
-                        f"**{fmt_mbps(v['capacidad_mbps'])}** frente a una demanda de **{fmt_mbps(bw)}**. "
-                        f"Quedan **{fmt_mbps(v['margen_mbps'])}** disponibles.")
-            if i == 0 and len(viables) > 1:
-                segundo = viables[1]
-                ventajas = [k for k in pesos if v["aportes"][k] > segundo["aportes"][k]]
-                if ventajas and v["puntaje"] > segundo["puntaje"]:
-                    clave = max(ventajas, key=lambda k: v["aportes"][k] - segundo["aportes"][k])
-                    etiqueta = {"costo": "costo de los materiales", "margen": "margen de capacidad",
-                                "fiabilidad": "resistencia a interferencias"}[clave]
-                    st.markdown(f"Frente a **{segundo['medio']}**, la mayor ventaja en el puntaje viene del "
-                                f"criterio **{etiqueta}**. Ese criterio aporta **{v['aportes'][clave]:.2f} puntos** "
-                                f"a esta opción y **{segundo['aportes'][clave]:.2f}** a la segunda.")
-                elif v["puntaje"] == segundo["puntaje"]:
-                    st.caption("Ambos medios tienen el mismo puntaje. Aparece primero el de menor costo. Si también cuestan lo mismo, se ordenan por su clave en el catálogo.")
+            if i == 0:
+                st.markdown(ayuda(*motivos))
+            else:
+                st.markdown(f"**En este escenario**, a **{fmt_dist(d)}** ofrece "
+                            f"**{fmt_mbps(v['capacidad_mbps'])}** frente a una demanda de **{fmt_mbps(bw)}**. "
+                            f"Quedan **{fmt_mbps(v['margen_mbps'])}** disponibles.")
             a = st.container()
             cd = v["costo_desglose"]
             a.markdown("**Costo aproximado (MXN)**")
@@ -484,19 +504,8 @@ with st.container():
             st.caption(f"{texto_perdida} A {fmt_dist(d)}, la pérdida estimada es de {perdida:.2f} dB.", help=ayuda(curva["etiqueta"]) + "\n" + formula)
 
         with st.container(key="grafica_puntaje"):
-            st.subheader("¿Por qué ganó este medio?")
-            filas = []
-            for v in viables:
-                for k, nombre in (("costo", "Costo"), ("margen", "Margen BW"), ("fiabilidad", "Resistencia a EMI")):
-                    filas.append({"Medio": v["medio"], "Criterio": nombre,
-                                  "Aporte al puntaje": r["pesos_usados"][k] * v["subpuntajes"][k]})
-            fig3 = px.bar(pd.DataFrame(filas), x="Aporte al puntaje", y="Medio", color="Criterio",
-                          orientation="h", barmode="stack",
-                          color_discrete_sequence=["#d5e940", "#91b5f6", "#a5acb8"])
-            fig3.update_traces(hovertemplate="<b>%{y}</b><br>• %{fullData.name}: <b>%{x:.2f} puntos</b><extra></extra>")
-            fig3.update_layout(margin=dict(t=10, b=10), legend_title_text="",
-                               yaxis=dict(categoryorder="total ascending"))
-            mostrar_grafica(fig3, max(225, 32 * len(viables) + 95))
+            st.subheader(f"¿Por qué se recomienda {rec['medio']}?")
+            st.markdown(ayuda(*motivos))
 
     # -------------------------------------------------------------- descartados
     st.header("Medios descartados")

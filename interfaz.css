@@ -40,7 +40,7 @@
     border-radius: 2rem;
 }
 
-.st-key-resumen [data-testid="stMetric"], .st-key-grafica_costo,
+.st-key-resumen [data-testid="stMetric"], .st-key-medio_recomendado, .st-key-grafica_costo,
 .st-key-grafica_curva, .st-key-grafica_puntaje,
 [class*="st-key-medio_fila_"] {
     background: var(--panel);
@@ -77,13 +77,27 @@
     gap: .75rem;
 }
 .st-key-resumen {
-    max-width: 50rem;
+    width: 100%;
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.st-key-resumen [data-testid="stMetric"] {
+.st-key-resumen [data-testid="stMetric"], .st-key-medio_recomendado {
     box-sizing: border-box;
     min-height: 7.5rem;
-    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    text-align: center;
+}
+.st-key-resumen [data-testid="stMetricLabel"] p { font-size: 1rem; }
+.st-key-resumen [data-testid="stMetricValue"] { font-size: clamp(1.5rem, 2.3vw, 2rem); }
+.st-key-medio_recomendado strong {
+    display: block;
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    line-height: 1.17;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .st-key-tarjetas_ranking {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -92,7 +106,7 @@
 [class*="st-key-medio_fila_"] {
     box-sizing: border-box;
     min-width: 0;
-    max-width: 21rem;
+    width: 100%;
     min-height: 16rem;
     gap: .45rem;
 }
@@ -245,3 +259,25 @@
 [data-testid="stSidebar"] [data-testid="stSlider"] { padding-bottom: 0; }
 [data-testid="stSidebar"] .stCheckbox { min-height: 0; }
 [data-testid="stSidebar"] .stCheckbox label { padding-block: 0; }
+
+.stApp :is(h1, h2, h3) {
+    font-family: "Playfair Display", Georgia, serif;
+    letter-spacing: -.015em;
+}
+.st-key-intro_simulador p { color: #394452; line-height: 1.5; }
+.st-key-resumen [data-testid="stMetricLabel"],
+.st-key-medio_recomendado [data-testid="stMarkdown"] {
+    justify-content: center;
+}
+[data-testid="stSidebar"] .st-key-contadores_dispositivos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: .6rem .5rem;
+}
+.st-key-contadores_dispositivos > * { min-width: 0; }
+[data-testid="stSidebar"] .st-key-contadores_dispositivos [data-testid="stWidgetLabel"] {
+    min-height: 2.8em;
+    width: 100%;
+    align-items: center;
+}
