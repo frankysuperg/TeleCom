@@ -14,11 +14,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import motor
-import laboratorio as laboratorio_ui
 
-# Actualiza el módulo al recargar la app después de editar el laboratorio.
 importlib.reload(motor)
-importlib.reload(laboratorio_ui)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(BASE, "escenarios.json"), encoding="utf-8") as _f:
@@ -255,11 +252,7 @@ d = entrada["distancia_m"]
 
 # ------------------------------------------------------------------- dashboard
 st.title("Simulador y recomendador de enlaces de telecomunicaciones")
-recomendador, laboratorio = st.tabs(["Recomendador", "Laboratorio"])
-with laboratorio:
-    laboratorio_ui.mostrar_laboratorio(d, entrada["condiciones"]["alta_emi"], r, ESCENARIOS)
-
-with recomendador:
+with st.container():
     st.caption("Compara cables y enlaces inalámbricos según la distancia, el tráfico esperado y las condiciones del lugar.")
 
     resumen = st.container(key="resumen")
@@ -374,7 +367,8 @@ with recomendador:
         def abrir_desglose(i, v):
             @st.dialog(f"{i + 1}. {v['medio']}", width="large")
             def _dialogo():
-                desglose_medio(i, v)
+                with st.container(key="detalle_ranking"):
+                    desglose_medio(i, v)
             _dialogo()
 
         tarjetas = st.container(key="tarjetas_ranking")
